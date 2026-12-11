@@ -21,8 +21,8 @@ const DEMO_ARTICLES = [
   { name: 'Sac à dos Voyager', description: 'Sac 25 L résistant à l’eau avec compartiment pour ordinateur portable.', price: 18500, state: 'EN_STOCK', stock: 8, category: 'Sacs' },
   { name: 'Montre Classic Gold', description: 'Montre élégante, bracelet acier, étanche 30 m.', price: 32000, state: 'EN_STOCK', stock: 5, category: 'Montres' },
   { name: 'Casque Bluetooth Pulse', description: 'Casque sans fil, 30 h d’autonomie, réduction de bruit.', price: 21000, state: 'A_ACHE', stock: 3, category: 'Audio' },
-  { name: 'Robe Wax Élégance', description: 'Robe en tissu wax, coupe moderne, plusieurs tailles disponibles.', price: 15000, state: 'EN_STOCK', stock: 0, category: 'Vêtements' },
-  { name: 'Lunettes de soleil Aviator', description: 'Verres polarisés, protection UV400, monture légère.', price: 9500, state: 'A_ACHE', stock: 10, category: 'Accessoires' },
+  { name: 'Robe fleurie Élégance', description: 'Robe légère à fleurs, coupe moderne, plusieurs tailles disponibles.', price: 15000, state: 'EN_STOCK', stock: 0, category: 'Vêtements' },
+  { name: 'Lunettes de soleil Pop', description: 'Verres teintés, protection UV400, monture jaune légère.', price: 9500, state: 'A_ACHE', stock: 10, category: 'Accessoires' },
 ];
 
 async function main() {
