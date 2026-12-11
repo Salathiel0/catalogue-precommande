@@ -1,0 +1,5 @@
+{
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "[prisma]": { "editor.defaultFormatter": "Prisma.prisma" }
+}

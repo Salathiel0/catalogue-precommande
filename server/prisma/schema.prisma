@@ -1,0 +1,133 @@
+// Schéma de la base de données (SQLite + Prisma)
+// Documentation : https://www.prisma.io/docs
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum ArticleState {
+  EN_STOCK // « En stock »
+  A_ACHE // « Déjà acheté »
+}
+
+enum OrderStatus {
+  EN_ATTENTE
+  CONFIRMEE
+  PRETE
+  RECUPEREE
+  ANNULEE
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  phone         String         @unique // numéro WhatsApp, chiffres uniquement (indicatif inclus)
+  firstName     String         @default("")
+  lastName      String         @default("")
+  password      String // hash bcrypt
+  role          Role           @default(CLIENT)
+  createdAt     DateTime       @default(now())
+  orders        Order[]
+  notifications Notification[]
+}
+
+model Category {
+  id           Int       @id @default(autoincrement())
+  name         String    @unique
+  createdAt    DateTime  @default(now())
+  articles     Article[]
+}
+
+model Article {
+  id           Int          @id @default(autoincrement())
+  name         String
+  description  String
+  price        Float // en FCFA
+  image        String? // chemin public, ex : /uploads/abc123.jpg
+  state        ArticleState @default(EN_STOCK)
+  stock        Int          @default(0)
+  categoryId   Int? // supprimer une catégorie laisse ses articles « sans catégorie »
+  category     Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  orderItems   OrderItem[]
+
+  @@index([categoryId])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+  total     Float
+  status    OrderStatus @default(EN_ATTENTE)
+  token     String?     @unique // identifiant secret du reçu public partagé dans le message WhatsApp
+  pickupAt  DateTime? // date et heure de retrait choisies par le client (heure locale de la boutique, stockée telle quelle)
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  articleId Int
+  article   Article @relation(fields: [articleId], references: [id])
+  quantity  Int
+  unitPrice Float // prix figé au moment de la commande
+
+  @@index([orderId])
+  @@index([articleId])
+}
+
+// Notifications client <-> admin (commande passée, annulée, statut changé)
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // ORDER_CREATED, ORDER_CANCELLED_BY_CLIENT, ORDER_STATUS_CHANGED, ORDER_CANCELLED_BY_ADMIN
+  message   String // texte en français (repli) ; l'interface reconstruit le texte à partir de `type` et `data`
+  data      String   @default("{}") // JSON : numéro de commande, statut, nom du client…
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
+}
+
+// Une seule ligne (id = 1) : les infos de « Ma boutique »
+model ShopInfo {
+  id           Int     @id @default(1)
+  name         String  @default("Ma boutique")
+  description  String  @default("")
+  about        String  @default("") // texte de la page « À propos de nous »
+  sector       String  @default("") // secteur d'activité
+  address      String  @default("")
+  city         String  @default("")
+  latitude     Float? // position sur la carte
+  longitude    Float?
+  specialties  String  @default("")
+  whatsapp     String  @default("") // reçoit les commandes
+  phone        String  @default("")
+  email        String  @default("")
+  hours        String  @default("")
+  openTime     String  @default("08:00") // heures de retrait proposées aux clients
+  closeTime    String  @default("19:00")
+  logo         String?
+  banner       String? // bannière (optionnelle)
+  primaryColor String  @default("") // couleur du site, ex. #2b2f8f (vide = couleur d'origine)
+  buttonColor  String  @default("") // couleur des boutons (vide = couleur d'origine)
+}

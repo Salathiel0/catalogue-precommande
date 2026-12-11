@@ -1,0 +1,16 @@
+{
+  "name": "catalogue-precommande",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catalogue de précommande en ligne : espace client + espace admin (React, Express, Prisma, SQLite)",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "setup": "npm run setup --prefix server",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

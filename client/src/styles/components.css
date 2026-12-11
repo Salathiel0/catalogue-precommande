@@ -1,0 +1,129 @@
+/* ============ Boutons ============ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 46px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: 999px;
+  font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: box-shadow 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { text-decoration: none; }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+/* L'anneau intérieur garde le bouton visible même si sa couleur est proche du fond de la page */
+.btn-primary { background: var(--btn); color: var(--on-btn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-btn) 16%, transparent); }
+.btn-primary:hover:not(:disabled) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-btn) 16%, transparent), 0 0 0 4px color-mix(in srgb, var(--btn) 28%, transparent), var(--shadow-md); }
+.btn-accent { background: var(--btn-2); color: var(--on-btn-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-btn-2) 16%, transparent); }
+.btn-accent:hover:not(:disabled) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-btn-2) 16%, transparent), 0 0 0 4px color-mix(in srgb, var(--btn-2) 30%, transparent), var(--shadow-md); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+.btn-danger { background: var(--danger); color: #fff; }
+[data-theme='dark'] .btn-danger { color: #1a0509; }
+.btn-danger:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--danger-soft); }
+.btn-whatsapp { background: #1fa855; color: #04210f; }
+.btn-whatsapp:hover:not(:disabled) { box-shadow: 0 0 0 4px rgba(31, 168, 85, 0.25); }
+.btn-sm { min-height: 38px; padding: 0 0.9rem; font-size: 0.85rem; }
+.btn-lg { min-height: 54px; padding: 0 1.8rem; font-size: 1.02rem; }
+.btn-block { width: 100%; }
+.btn-icon { width: 44px; min-height: 44px; padding: 0; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ Formulaires ============ */
+.field { display: grid; gap: 0.35rem; }
+.field > label { font-weight: 600; font-size: 0.9rem; }
+.field .hint { font-size: 0.82rem; color: var(--muted); }
+.field .error { font-size: 0.84rem; color: var(--danger); font-weight: 500; }
+.input, .select, .textarea {
+  width: 100%; min-height: 48px; padding: 0.7rem 0.95rem; font: inherit; color: var(--text);
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.textarea { min-height: 110px; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 0.8; }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft); }
+.field.has-error .input, .field.has-error .select, .field.has-error .textarea { border-color: var(--danger); }
+.input-wrap { position: relative; }
+.input-wrap .input { padding-right: 3rem; }
+.input-wrap .toggle-eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+  border: 0; background: transparent; color: var(--muted); border-radius: 10px; cursor: pointer;
+  display: grid; place-items: center;
+}
+.input-wrap .toggle-eye:hover { color: var(--text); background: var(--surface-2); }
+.input-icon { position: relative; }
+.input-icon > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.input-icon .input { padding-left: 2.8rem; }
+
+/* ============ Cartes, badges ============ */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.22rem 0.7rem; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600; line-height: 1.4; white-space: nowrap;
+}
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-info { background: var(--info-soft); color: var(--info); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-accent { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); color: var(--text); }
+.badge-neutral { background: var(--neutral-soft); color: var(--muted); }
+.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* ============ Squelettes de chargement ============ */
+.skeleton {
+  background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--surface-2) 55%, var(--surface)) 50%, var(--surface-2) 70%);
+  background-size: 220% 100%; animation: shimmer 1.4s ease-in-out infinite; border-radius: 12px;
+}
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* ============ Modales ============ */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem;
+  background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); overflow-y: auto;
+}
+.modal {
+  width: min(560px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface);
+  border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-lg); padding: 1.5rem;
+}
+.modal.wide { width: min(780px, 100%); }
+.modal-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.modal-head h3 { margin: 0; font-size: 1.25rem; flex: 1; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+/* ============ Tableaux ============ */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; min-width: 640px; }
+.table th {
+  text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--muted); padding: 0.85rem 1rem;
+  background: var(--surface-2); white-space: nowrap;
+}
+.table td { padding: 0.8rem 1rem; border-top: 1px solid var(--border); vertical-align: middle; font-size: 0.92rem; }
+.table tbody tr { transition: background-color 0.15s; }
+.table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.table .thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--surface-2); }
+.table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table .actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 1rem; }
+
+/* ============ États vides ============ */
+.empty { display: grid; justify-items: center; text-align: center; gap: 0.5rem; padding: 3rem 1.25rem; }
+.empty svg.art { width: 150px; height: auto; margin-bottom: 0.5rem; }
+.empty h3 { margin: 0; }
+.empty p { color: var(--muted); max-width: 38ch; margin: 0 0 0.75rem; }
+
+/* ============ Images avec repli ============ */
+.img-fallback { display: grid; place-items: center; background: var(--surface-2); color: var(--muted); width: 100%; height: 100%; }
+
+/* ============ Marque (logo + nom) ============ */
+.brand-mark { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; min-width: 0; }
+.brand-mark:hover { text-decoration: none; }
+.brand-mark .logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex: none; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; }
+.brand-mark span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============ Toast ============ */
+.toast-bar { font-family: var(--font-body); font-weight: 500; }

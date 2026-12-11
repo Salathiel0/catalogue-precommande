@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Installer tout", "type": "shell", "command": "npm run install:all", "problemMatcher": [] },
+    { "label": "2. Créer la base de données", "type": "shell", "command": "npm run setup", "problemMatcher": [] },
+    { "label": "3. Lancer le site (serveur + client)", "type": "shell", "command": "npm run dev", "isBackground": true, "problemMatcher": [] }
+  ]
+}

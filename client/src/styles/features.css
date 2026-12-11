@@ -1,0 +1,151 @@
+/* ============================================================
+   Nouvelles fonctions : langues, notifications, catégories, retrait, « À propos » et carte.
+   (le responsive est dans responsive.css)
+   ============================================================ */
+
+/* ---- Polices : le chinois utilise les polices du système ---- */
+:lang(zh) {
+  --font-body: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Poppins', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3 { letter-spacing: 0; }
+
+/* ---- Sélecteur de langue ---- */
+.lang { position: relative; }
+.lang-btn { min-height: 44px; padding: 0 0.7rem; gap: 0.45rem; }
+.flag { width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: inline-block; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.lang-short { font-weight: 600; font-size: 0.85rem; }
+.lang-menu.glass { background: var(--surface); position: absolute; top: calc(100% + 6px); min-width: 190px; list-style: none; margin: 0; padding: 0.35rem; border-radius: 16px; box-shadow: var(--shadow-lg); z-index: 90; }
+.lang-menu.align-right { right: 0; }
+.lang-menu.align-left { left: 0; }
+.lang-menu button { width: 100%; display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.7rem; border: 0; background: transparent; border-radius: 10px; font-weight: 500; cursor: pointer; text-align: left; color: var(--text); min-height: 44px; }
+.lang-menu button span:nth-child(2) { flex: 1; }
+.lang-menu button:hover, .lang-menu button.on { background: var(--brand-soft); }
+
+/* ---- Notifications ---- */
+.bell { position: relative; }
+.bell-btn { position: relative; }
+.bell-panel { position: absolute; top: calc(100% + 8px); right: 0; width: min(400px, calc(100vw - 1.5rem)); max-height: min(72vh, 560px); display: flex; flex-direction: column; z-index: 90; box-shadow: var(--shadow-lg); overflow: hidden; }
+.bell-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 0.9rem 0.7rem 1.1rem; border-bottom: 1px solid var(--border); }
+.bell-head h2 { margin: 0; font-size: 1rem; }
+.bell-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bell-item { width: 100%; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1.1rem; border: 0; border-bottom: 1px solid var(--border); background: transparent; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.bell-list li:last-child .bell-item { border-bottom: 0; }
+.bell-item.unread { background: var(--brand-soft); }
+.bell-item:hover { background: var(--surface-2); }
+.bell-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.bell-icon.tone-info { background: var(--info-soft); color: var(--info); }
+.bell-icon.tone-warn { background: var(--warn-soft); color: var(--warn); }
+.bell-icon.tone-success { background: var(--success-soft); color: var(--success); }
+.bell-icon.tone-danger { background: var(--danger-soft); color: var(--danger); }
+.bell-icon.tone-neutral { background: var(--neutral-soft); color: var(--muted); }
+.bell-text { display: grid; gap: 0.2rem; flex: 1; min-width: 0; font-size: 0.9rem; line-height: 1.4; }
+.bell-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; margin-top: 0.45rem; }
+.bell-empty { display: grid; justify-items: center; gap: 0.5rem; padding: 2.25rem 1rem; color: var(--muted); text-align: center; }
+.bell-empty p { margin: 0; }
+
+/* ---- Indicateur de force du mot de passe ---- */
+.strength-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.strength-bar span { height: 6px; border-radius: 99px; background: var(--surface-2); transition: background-color 0.25s; }
+.strength-bar.level-1 span.on { background: var(--danger); }
+.strength-bar.level-2 span.on { background: var(--warn); }
+.strength-bar.level-3 span.on { background: var(--info); }
+.strength-bar.level-4 span.on { background: var(--success); }
+.strength-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.3rem 1rem; margin-top: 0.45rem; }
+.strength-label { font-size: 0.85rem; }
+.strength-label.level-1 { color: var(--danger); }
+.strength-label.level-2 { color: var(--warn); }
+.strength-label.level-3 { color: var(--info); }
+.strength-label.level-4 { color: var(--success); }
+.strength-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.8rem; color: var(--muted); }
+.strength-rules li { display: inline-flex; align-items: center; gap: 0.3rem; }
+.strength-rules li.ok { color: var(--success); font-weight: 600; }
+.rule-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.45; margin: 0 4px; }
+
+/* ---- Catalogue : catégories ---- */
+.catalog-layout.with-cats { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.cat-nav { position: sticky; top: calc(var(--header-h) + 1rem); }
+.cat-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 0.6rem 0.4rem; font-family: var(--font-body); font-weight: 600; }
+.cat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.cat-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.65rem 0.85rem; border: 0; background: transparent; border-radius: 12px; font-weight: 600; font-size: 0.92rem; color: var(--muted); cursor: pointer; text-align: left; min-height: 44px; }
+.cat-list button:hover { background: var(--surface-2); color: var(--text); }
+.cat-list button.on { background: var(--brand-soft); color: var(--brand); }
+.cat-count { font-size: 0.76rem; background: var(--surface-2); color: var(--muted); padding: 0.1rem 0.55rem; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.cat-list button.on .cat-count { background: var(--surface); color: var(--brand); }
+.cat-chip { display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
+.cat-chip:hover { text-decoration: none; filter: brightness(0.96); }
+
+/* ---- Retrait en boutique ---- */
+.pickup { display: grid; gap: 0.6rem; padding: 0.95rem; border: 1.5px dashed var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.pickup h3 { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 1rem; }
+.pickup p { margin: 0; }
+.pickup .grid-2 { gap: 0.6rem; }
+.req { color: var(--danger); }
+.sum-pickup { text-align: right; font-size: 0.9rem; }
+.recap-pickup { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.65rem 0.85rem; border-radius: 12px; background: var(--surface); }
+.recap-pickup svg { color: var(--brand); flex: none; }
+.order-pickup { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--brand); font-weight: 500; }
+.order-actions { padding: 0 1.15rem 1.15rem; display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.pickup-cell, .client-cell { display: grid; gap: 0.1rem; }
+.pickup-cell small, .client-cell small { font-size: 0.8rem; }
+
+/* ---- Page « À propos » et cartes ---- */
+.public-page { min-height: 60vh; }
+.about-head { margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.about-head .page-title { margin: 0; }
+.about-sector { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.about-text { display: grid; gap: 1.25rem; }
+.about-body { white-space: pre-line; line-height: 1.75; margin: 0 0 1rem; }
+.h-xs { font-size: 0.9rem; margin: 1rem 0 0.6rem; color: var(--muted); font-family: var(--font-body); font-weight: 600; }
+.about-map { overflow: hidden; position: sticky; top: calc(var(--header-h) + 1rem); }
+.about-map .empty { padding: 3rem 1.5rem; }
+.about-map-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1rem; }
+.map-box { position: relative; }
+.map { position: relative; z-index: 0; height: 420px; width: 100%; background: var(--surface-2); }
+.map-note { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 500; padding: 0.6rem 0.85rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; box-shadow: var(--shadow-md); }
+.map-pin { color: var(--brand); background: none; border: 0; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+.leaflet-container { font-family: var(--font-body); }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+[data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
+.map-picker { display: grid; gap: 0.65rem; }
+.map-search { display: flex; gap: 0.5rem; }
+.map-search .input { flex: 1; min-width: 0; }
+.map-picker .map { height: 320px; border-radius: var(--radius); }
+
+/* ---- Administration : catégories, formulaire « Ma boutique » ---- */
+.cat-admin-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.7rem; max-width: 720px; }
+.cat-admin-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; }
+.cat-admin-main { display: grid; min-width: 0; }
+.form-sections { gap: 1.75rem; }
+.form-section { display: grid; gap: 1rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--border); }
+.form-section > h2 { margin: 0; }
+.form-submit { position: sticky; bottom: 0; padding: 0.85rem 0 0.25rem; background: linear-gradient(to top, var(--surface) 65%, transparent); z-index: 5; }
+
+/* ---- Barre du haut de l'admin : langue, thème, notifications (toutes tailles) ---- */
+.admin-topbar { display: flex; align-items: center; gap: 0.5rem; position: sticky; top: 0; z-index: 40; padding: 0.5rem clamp(1rem, 3vw, 2.25rem); padding-top: calc(0.5rem + env(safe-area-inset-top)); border-width: 0 0 1px; min-height: 60px; }
+.admin-topbar .menu-btn, .admin-topbar .topbar-brand { display: none; }
+.pending-chip { text-decoration: none; }
+
+/* ============ Tableaux ============ */
+.table td.cell-title { font-size: 0.95rem; }
+.table-wrap { position: relative; }
+
+/* Le responsive (téléphone / tablette / PC) est entièrement dans responsive.css */
+
+/* ---------- Google Traduction ---------- */
+/* Le widget de Google reste caché : notre sélecteur de langue le pilote. On masque aussi la barre qu'il ajoute en haut de page,
+   l'infobulle « texte d'origine » et le surlignage au survol. */
+#google_translate_element,
+body > .skiptranslate,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+html, body { top: 0 !important; }
+.goog-text-highlight, font[style] { background: none !important; box-shadow: none !important; }
+.lang-menu .lang-credit { padding: 0.45rem 0.7rem 0.2rem; font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 0.25rem; }
