@@ -16,28 +16,14 @@ const CLIENTS = [
   { phone: '2250106060606', firstName: 'Kevin', lastName: 'Bamba' },
 ];
 
-const CATEGORIES = ['Chaussures', 'Sacs', 'Montres', 'Audio', 'Vêtements', 'Accessoires', 'Téléphonie', 'Beauté'];
+const CATEGORIES = ['Chaussures', 'Sacs', 'Montres', 'Audio', 'Vêtements', 'Beauté'];
 
 const ARTICLES = [
   { name: 'Sneakers Urban Flow', description: 'Baskets blanches confortables, semelle amortissante, idéales pour la ville.', price: 25000, stock: 12, category: 'Chaussures', image: 'sneakers-urban-flow' },
-  { name: 'Sandales Cuir Abidjan', description: 'Sandales en cuir véritable, fabrication artisanale.', price: 12000, stock: 20, category: 'Chaussures', image: 'sandales-cuir' },
-  { name: 'Chaussures Cuir Business', description: 'Chaussures à lacets en cuir marron, élégantes pour le bureau.', price: 30000, stock: 6, category: 'Chaussures', image: 'chaussures-cuir' },
   { name: 'Sac à dos Voyager', description: 'Sac à dos 25 L résistant à l’eau, avec compartiment pour ordinateur portable.', price: 18500, stock: 8, category: 'Sacs', image: 'sac-a-dos' },
-  { name: 'Sac de voyage en cuir', description: 'Grand sac de voyage en cuir vieilli, anses et bandoulière.', price: 34000, stock: 5, category: 'Sacs', image: 'sac-voyage-cuir' },
   { name: 'Montre Classic Gold', description: 'Montre élégante, bracelet acier doré, étanche 30 m.', price: 32000, stock: 5, category: 'Montres', image: 'montre-doree' },
-  { name: 'Montre connectée FitPro', description: 'Suivi du sommeil, des pas et du rythme cardiaque, 7 jours d’autonomie.', price: 27500, stock: 9, category: 'Montres', image: 'montre-connectee' },
   { name: 'Casque Bluetooth Pulse', description: 'Casque sans fil, 30 h d’autonomie, réduction de bruit.', price: 21000, stock: 3, category: 'Audio', state: 'A_ACHE', image: 'casque-audio' },
-  { name: 'Écouteurs sans fil Buds', description: 'Écouteurs Bluetooth avec boîtier de charge, son clair.', price: 15000, stock: 15, category: 'Audio', image: 'ecouteurs-sans-fil' },
-  { name: 'Enceinte portable Boom', description: 'Enceinte Bluetooth étanche avec ventouse, 12 h de musique.', price: 19000, stock: 7, category: 'Audio', image: 'enceinte-bluetooth' },
   { name: 'Robe fleurie Élégance', description: 'Robe légère à fleurs, coupe moderne, plusieurs tailles disponibles.', price: 15000, stock: 0, category: 'Vêtements', image: 'robe-fleurie' },
-  { name: 'Chemise Lin Homme', description: 'Chemise légère en lin, parfaite pour la chaleur.', price: 11000, stock: 14, category: 'Vêtements', image: 'chemises-homme' },
-  { name: 'Pagne tissé de Côte d’Ivoire', description: 'Pagne traditionnel tissé à la main, motifs colorés.', price: 45000, stock: 4, category: 'Vêtements', image: 'pagne-tisse' },
-  { name: 'Lunettes de soleil Pop', description: 'Verres teintés, protection UV400, monture jaune légère.', price: 9500, stock: 10, category: 'Accessoires', state: 'A_ACHE', image: 'lunettes-soleil' },
-  { name: 'Ceinture Cuir Tressé', description: 'Ceinture en cuir surpiqué, boucle laiton.', price: 7500, stock: 18, category: 'Accessoires', image: 'ceinture-cuir' },
-  { name: 'Coque téléphone antichoc', description: 'Coque renforcée à motifs, compatible avec la plupart des modèles.', price: 3500, stock: 40, category: 'Téléphonie', image: 'coques-telephone' },
-  { name: 'Chargeur rapide 25 W', description: 'Chargeur USB-C charge rapide, câble inclus.', price: 6500, stock: 25, category: 'Téléphonie', image: 'chargeur-usb-c' },
-  { name: 'Power bank 20 000 mAh', description: 'Batterie externe, deux ports USB, recharge 4 fois un téléphone.', price: 13000, stock: 11, category: 'Téléphonie', image: 'power-bank' },
-  { name: 'Beurre de karité pur', description: 'Karité naturel non raffiné, produit par des coopératives de femmes, pot de 250 g.', price: 3000, stock: 30, category: 'Beauté', image: 'beurre-karite' },
   { name: 'Parfum Oud Royal', description: 'Huile parfumée au oud, flacon de 12 ml, notes boisées et ambrées.', price: 22000, stock: 6, category: 'Beauté', image: 'parfum-oud' },
 ];
 
@@ -55,23 +41,23 @@ const imagePath = (slug) => `/demo/${slug}.jpg`;
 
 // [client (index), jours avant aujourd'hui, statut, [[article, quantité], ...], retrait (jours après la commande), heure de retrait]
 const ORDERS = [
-  [0, 28, 'RECUPEREE', [['Sneakers Urban Flow', 1], ['Coque téléphone antichoc', 2]], 2, '10:00'],
+  [0, 28, 'RECUPEREE', [['Sneakers Urban Flow', 1], ['Parfum Oud Royal', 1]], 2, '10:00'],
   [1, 25, 'RECUPEREE', [['Montre Classic Gold', 1]], 1, '15:30'],
-  [2, 22, 'RECUPEREE', [['Sac de voyage en cuir', 1], ['Beurre de karité pur', 3]], 3, '11:00'],
-  [3, 20, 'ANNULEE', [['Enceinte portable Boom', 1]], 2, '17:00'],
-  [4, 17, 'RECUPEREE', [['Pagne tissé de Côte d’Ivoire', 1], ['Ceinture Cuir Tressé', 1]], 4, '09:30'],
-  [5, 14, 'RECUPEREE', [['Power bank 20 000 mAh', 1], ['Chargeur rapide 25 W', 1]], 1, '18:00'],
+  [2, 22, 'RECUPEREE', [['Robe fleurie Élégance', 2]], 3, '11:00'],
+  [3, 20, 'ANNULEE', [['Casque Bluetooth Pulse', 1]], 2, '17:00'],
+  [4, 17, 'RECUPEREE', [['Sac à dos Voyager', 1], ['Sneakers Urban Flow', 1]], 4, '09:30'],
+  [5, 14, 'RECUPEREE', [['Casque Bluetooth Pulse', 1]], 1, '18:00'],
   [0, 12, 'RECUPEREE', [['Parfum Oud Royal', 1]], 2, '14:00'],
-  [1, 10, 'ANNULEE', [['Chaussures Cuir Business', 1]], 3, '10:30'],
-  [2, 8, 'RECUPEREE', [['Écouteurs sans fil Buds', 2]], 1, '16:00'],
-  [3, 6, 'PRETE', [['Montre connectée FitPro', 1], ['Coque téléphone antichoc', 1]], 7, '12:00'],
-  [4, 4, 'CONFIRMEE', [['Sandales Cuir Abidjan', 2]], 6, '10:00'],
-  [5, 3, 'PRETE', [['Sac à dos Voyager', 1]], 4, '15:00'],
-  [0, 2, 'CONFIRMEE', [['Chemise Lin Homme', 2], ['Ceinture Cuir Tressé', 1]], 5, '11:30'],
-  [1, 1, 'EN_ATTENTE', [['Sneakers Urban Flow', 1], ['Écouteurs sans fil Buds', 1]], 3, '17:30'],
-  [2, 1, 'EN_ATTENTE', [['Beurre de karité pur', 5]], 2, '09:00'],
-  [3, 0, 'EN_ATTENTE', [['Power bank 20 000 mAh', 1]], 2, '14:30'],
-  [5, 0, 'EN_ATTENTE', [['Parfum Oud Royal', 1], ['Chargeur rapide 25 W', 2]], 1, '16:30'],
+  [1, 10, 'ANNULEE', [['Montre Classic Gold', 1]], 3, '10:30'],
+  [2, 8, 'RECUPEREE', [['Robe fleurie Élégance', 1], ['Parfum Oud Royal', 1]], 1, '16:00'],
+  [3, 6, 'PRETE', [['Sneakers Urban Flow', 1]], 7, '12:00'],
+  [4, 4, 'CONFIRMEE', [['Sac à dos Voyager', 1]], 6, '10:00'],
+  [5, 3, 'PRETE', [['Montre Classic Gold', 1]], 4, '15:00'],
+  [0, 2, 'CONFIRMEE', [['Sac à dos Voyager', 1], ['Parfum Oud Royal', 1]], 5, '11:30'],
+  [1, 1, 'EN_ATTENTE', [['Sneakers Urban Flow', 2]], 3, '17:30'],
+  [2, 1, 'EN_ATTENTE', [['Parfum Oud Royal', 1]], 2, '09:00'],
+  [3, 0, 'EN_ATTENTE', [['Montre Classic Gold', 1], ['Sac à dos Voyager', 1]], 2, '14:30'],
+  [5, 0, 'EN_ATTENTE', [['Sneakers Urban Flow', 1]], 1, '16:30'],
 ];
 
 const DAY = 86400000;
