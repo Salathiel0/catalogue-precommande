@@ -37,7 +37,7 @@ async function main() {
   // 1 bis. Admins supplémentaires. Seule l'empreinte bcrypt du mot de passe est écrite ici, jamais le mot de passe.
   // Créés une seule fois : un mot de passe changé ensuite sur le site n'est pas écrasé.
   const EXTRA_ADMINS = [
-    { phone: '111111111', firstName: 'Admin', lastName: '2', passwordHash: '$2b$10$a/G6mgWSjm1q.ppQxDWh9usXeIg0H0l3VHTngvN1/D8OepPClE8Eq' },
+    { phone: '0102030405', firstName: 'Salathiel', lastName: '', passwordHash: '$2b$10$tkAOsrhGH4S3tAvt0s9VKumJ.lNXiNIdn0KUE0GlnKnnpgtQHsloi' },
   ];
   for (const a of EXTRA_ADMINS) {
     if (!(await prisma.user.findUnique({ where: { phone: a.phone } }))) {
