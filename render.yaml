@@ -24,5 +24,7 @@ services:
         sync: false
       - key: SEED_DEMO
         value: "false"
+      - key: SEED_TEST_DATA
+        value: "true"
       - key: SHOP_UTC_OFFSET_MINUTES
         value: "0"

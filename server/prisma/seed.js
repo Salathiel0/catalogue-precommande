@@ -11,6 +11,9 @@ const prisma = new PrismaClient();
 const ADMIN_PHONE = (process.env.ADMIN_PHONE || '000000000').replace(/\D/g, '');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const SEED_DEMO = process.env.SEED_DEMO !== 'false';
+// Clients, articles et commandes de test (mot de passe des clients : test1234). Activé par défaut ; SEED_TEST_DATA=false pour l'éviter.
+const SEED_TEST_DATA = process.env.SEED_TEST_DATA !== 'false';
+const { seedTestData } = require('./test-data');
 
 const DEMO_CATEGORIES = ['Chaussures', 'Sacs', 'Montres', 'Audio', 'Vêtements', 'Accessoires'];
 const DEMO_ARTICLES = [
@@ -93,6 +96,9 @@ async function main() {
       console.log(`📦 ${DEMO_ARTICLES.length} articles de démonstration ajoutés (sans photo).`);
     }
   }
+
+  // 4. Données de test complètes (clients, catégories, articles, commandes) : voir prisma/test-data.js
+  if (SEED_TEST_DATA) await seedTestData(prisma);
 }
 
 main()
