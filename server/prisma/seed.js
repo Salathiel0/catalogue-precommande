@@ -34,6 +34,20 @@ async function main() {
     console.log('👤 Admin déjà présent : inchangé.');
   }
 
+  // 1 bis. Admins supplémentaires. Seule l'empreinte bcrypt du mot de passe est écrite ici, jamais le mot de passe.
+  // Créés une seule fois : un mot de passe changé ensuite sur le site n'est pas écrasé.
+  const EXTRA_ADMINS = [
+    { phone: '111111111', firstName: 'Admin', lastName: '2', passwordHash: '$2b$10$a/G6mgWSjm1q.ppQxDWh9usXeIg0H0l3VHTngvN1/D8OepPClE8Eq' },
+  ];
+  for (const a of EXTRA_ADMINS) {
+    if (!(await prisma.user.findUnique({ where: { phone: a.phone } }))) {
+      await prisma.user.create({
+        data: { phone: a.phone, firstName: a.firstName, lastName: a.lastName, password: a.passwordHash, role: 'ADMIN' },
+      });
+      console.log(`👤 Admin supplémentaire créé : ${a.phone}`);
+    }
+  }
+
   // 2. Infos boutique par défaut (position par défaut : Abidjan, à ajuster dans « Ma boutique »)
   await prisma.shopInfo.upsert({
     where: { id: 1 },
