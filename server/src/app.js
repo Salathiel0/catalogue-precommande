@@ -1,4 +1,6 @@
 // Application Express (séparée de index.js pour pouvoir être testée)
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -10,8 +12,16 @@ const app = express();
 // Derrière un hébergeur (proxy) : vraie IP du visiteur pour les limites anti-abus, et vrai protocole (https) pour les liens
 app.set('trust proxy', config.trustProxy);
 
-// En-têtes de sécurité. "cross-origin" : le frontend (autre port) doit pouvoir afficher /uploads
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+// En-têtes de sécurité. "cross-origin" : le frontend (autre port) doit pouvoir afficher /uploads.
+// Pas de CSP : le site servi ci-dessous charge Google Traduction et les tuiles OpenStreetMap,
+// qui exigent aussi l'envoi du Referer (d'où la politique strict-origin-when-cross-origin).
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  })
+);
 
 app.use(
   cors({
@@ -33,6 +43,14 @@ app.use('/api/clients', require('./routes/clients.routes'));
 app.use('/api/shopinfo', require('./routes/shopinfo.routes'));
 app.use('/api/stats', require('./routes/stats.routes'));
 app.get('/api/r/:token', require('./controllers/receipt.controller').show);
+
+// Site (client/dist), s'il a été construit avec « npm run build » : un seul serveur pour tout (ex. Render).
+// Toute adresse hors /api et /uploads renvoie index.html (le routage est fait par React Router).
+const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+  app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+  app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+}
 
 app.use(notFound);
 app.use(errorHandler);

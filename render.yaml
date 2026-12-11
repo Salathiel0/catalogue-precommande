@@ -1,0 +1,28 @@
+# Déploiement sur Render (render.com) : New + > Blueprint > choisir ce dépôt.
+# Un seul service : le serveur Node sert l'API ET le site (client/dist).
+# Offre gratuite : la base SQLite et les photos sont effacées à chaque redémarrage ou nouveau déploiement.
+services:
+  - type: web
+    name: catalogue-precommande
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && npm run build --prefix client && cd server && npx prisma generate
+    startCommand: cd server && npx prisma db push --skip-generate && node prisma/seed.js && node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PHONE
+        value: "000000000"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO
+        value: "false"
+      - key: SHOP_UTC_OFFSET_MINUTES
+        value: "0"
