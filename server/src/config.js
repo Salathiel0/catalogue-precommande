@@ -24,7 +24,19 @@ const config = {
   // (limites anti-abus) et le vrai protocole (https). 0 = serveur exposé directement (développement).
   // Par défaut : 1 en production (cas de presque tous les hébergeurs), 0 en développement.
   trustProxy: process.env.TRUST_PROXY !== undefined && process.env.TRUST_PROXY !== '' ? Number(process.env.TRUST_PROXY) || 0 : isProd ? 1 : 0,
+  // API WhatsApp Business (Cloud API de Meta), optionnelle : si elle est configurée, chaque commande est envoyée
+  // AUTOMATIQUEMENT au WhatsApp de la boutique, en une seule image (photos, noms, prix, retrait, total) avec le détail en légende.
+  // Sans elle, le client envoie lui-même ce bon de commande depuis son téléphone. Voir le README.
+  whatsapp: {
+    token: process.env.WHATSAPP_TOKEN || '',
+    phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
+    apiVersion: process.env.WHATSAPP_API_VERSION || 'v23.0',
+    to: (process.env.WHATSAPP_TO || '').replace(/\D/g, ''), // destinataire ; vide = numéro WhatsApp de « Ma boutique »
+    template: process.env.WHATSAPP_TEMPLATE || '', // modèle approuvé (en-tête image) pour écrire hors de la fenêtre de 24 h
+    templateLang: process.env.WHATSAPP_TEMPLATE_LANG || 'fr',
+  },
 };
+config.whatsapp.enabled = Boolean(config.whatsapp.token && config.whatsapp.phoneNumberId);
 
 // En production, la clé secrète doit être longue et ne pas être une valeur d'exemple :
 // avec une clé connue, n'importe qui pourrait fabriquer un faux jeton administrateur.

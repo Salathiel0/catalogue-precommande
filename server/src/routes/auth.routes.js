@@ -16,6 +16,7 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, validate(registerSchema), ctrl.register);
 router.post('/login', authLimiter, validate(loginSchema), ctrl.login);
+router.post('/logout', authRequired, ctrl.logout);
 router.get('/me', authRequired, ctrl.me);
 router.patch('/password', authRequired, validate(changePasswordSchema), ctrl.changePassword);
 

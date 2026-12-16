@@ -67,9 +67,10 @@ export function CartProvider({ children }) {
       }
       const quantity = Math.min(i.quantity, fresh.stock);
       if (fresh.price !== i.price || quantity !== i.quantity) report.changed.push(fresh.name);
+      else if (fresh.name !== i.name || fresh.image !== i.image || fresh.stock !== i.stock) report.refreshed = true; // mise à jour silencieuse
       return [{ articleId: i.articleId, name: fresh.name, price: fresh.price, image: fresh.image, stock: fresh.stock, quantity }];
     });
-    if (report.removed.length || report.changed.length) setItems(next);
+    if (report.removed.length || report.changed.length || report.refreshed) setItems(next);
     return report;
   }, []);
 

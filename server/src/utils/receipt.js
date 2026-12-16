@@ -9,7 +9,8 @@ function renderReceipt({ order, shop, baseUrl }) {
   const clientName = `${order.user.firstName || ''} ${order.user.lastName || ''}`.trim();
   const units = order.items.reduce((s, it) => s + it.quantity, 0);
   const pickup = pickupLabel(order.pickupAt);
-  const firstPhoto = order.items.map((it) => photoUrl(it.article.image, baseUrl)).find(Boolean);
+  // Aperçu WhatsApp : le bon de commande en image s'il existe, sinon la photo du premier article
+  const firstPhoto = photoUrl(order.image, baseUrl) || order.items.map((it) => photoUrl(it.article.image, baseUrl)).find(Boolean);
   const title = `${shop?.name || ''} · ${fill(t.receiptTitle, { id: order.id })}`;
   const description = fill(t.ogDescription, { n: units, total: `${fmt(order.total)} FCFA`, pickup: pickup || '—' });
 
@@ -35,6 +36,7 @@ h1{font-size:1.3rem;margin:0 0 .15rem}.muted{color:#565c7e;font-size:.9rem}
 .wait{background:#fdebd0;color:#7a3a04;border-radius:12px;padding:.7rem .9rem;margin:.8rem 0 0;font-weight:500}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}li{display:grid;grid-template-columns:64px 1fr auto;gap:.8rem;align-items:center}
 li img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#eceef8}li span{display:block;color:#565c7e;font-size:.82rem}
+.bon{display:block;width:100%;height:auto;border-radius:12px}
 .total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;margin-top:1rem;padding-top:.8rem;border-top:1px dashed #dcdff0}
 </style></head><body><main>
 <div class="card"><h1>${esc(shop?.name || '')}</h1>
@@ -42,6 +44,7 @@ li img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background
 <p><span class="badge">${esc(t.status[order.status] || order.status)}</span></p>
 ${pickup ? `<div><strong>${esc(t.pickup)}</strong><br>${esc(pickup)}</div>` : ''}
 ${order.status === 'EN_ATTENTE' ? `<div class="wait">⏳ ${esc(t.waitingNotice)}</div>` : ''}</div>
+${order.image ? `<div class="card"><img class="bon" src="${esc(photoUrl(order.image, baseUrl))}" alt="${esc(fill(t.receiptTitle, { id: order.id }))}"></div>` : ''}
 <div class="card"><ul>${rows}</ul><div class="total"><span>${esc(t.total)}</span><span>${fmt(order.total)} FCFA</span></div></div>
 </main></body></html>`;
 }

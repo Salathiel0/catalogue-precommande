@@ -4,6 +4,7 @@ const { msg } = require('../messages');
 const ctrl = require('../controllers/orders.controller');
 const { validate } = require('../middlewares/validate');
 const { authRequired, isAdmin } = require('../middlewares/auth');
+const { uploadOrderImage } = require('../middlewares/upload');
 const { orderCreateSchema, orderStatusSchema, orderQuerySchema, idParamSchema } = require('../schemas');
 
 router.use(authRequired);
@@ -22,6 +23,7 @@ const orderLimiter = rateLimit({
 // Client
 router.post('/', orderLimiter, validate(orderCreateSchema), ctrl.create);
 router.get('/my', ctrl.listMine);
+router.post('/:id/image', validate(idParamSchema, 'params'), uploadOrderImage, ctrl.attachImage); // bon de commande en image
 router.patch('/:id/cancel', validate(idParamSchema, 'params'), ctrl.cancelMine); // annulation par le client (en attente / confirmée)
 
 // Admin (les routes fixes doivent rester AVANT "/:id")

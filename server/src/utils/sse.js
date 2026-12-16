@@ -22,6 +22,7 @@ function stream(req, res) {
   });
   res.write('retry: 5000\n\n: connected\n\n');
 
+  res.sessionId = req.sessionId; // session du compte qui a ouvert ce flux
   if (!clients.has(userId)) clients.set(userId, new Set());
   clients.get(userId).add(res);
 
@@ -39,4 +40,14 @@ function push(userId, notification) {
   }
 }
 
-module.exports = { stream, push, connectedCount: () => [...clients.values()].reduce((s, set) => s + set.size, 0) };
+// Une seule session par compte : les flux ouverts par une autre session (ancien appareil) reçoivent
+// l'ordre de se déconnecter, puis sont fermés. keepSessionId = la session qui reste active (null = aucune).
+function endOtherSessions(userId, keepSessionId, reason = 'session_replaced') {
+  for (const res of [...(clients.get(userId) || [])]) {
+    if (keepSessionId && res.sessionId === keepSessionId) continue;
+    res.write(`event: logout\ndata: ${JSON.stringify({ reason })}\n\n`);
+    res.end();
+  }
+}
+
+module.exports = { stream, push, endOtherSessions, connectedCount: () => [...clients.values()].reduce((s, set) => s + set.size, 0) };

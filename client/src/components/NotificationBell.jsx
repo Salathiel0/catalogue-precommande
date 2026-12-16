@@ -3,10 +3,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '../texts';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ban, Bell, BellOff, CheckCheck, PackagePlus, RefreshCw, Undo2 } from 'lucide-react';
+import { Ban, Bell, BellOff, CheckCheck, PackagePlus, RefreshCw, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { notificationText, useNotifications } from '../context/NotificationContext';
 import { timeAgo } from '../lib/format';
+import { playNotificationAlert, setSoundEnabled, soundEnabled } from '../lib/notifySound';
 
 const ICONS = {
   ORDER_CREATED: [PackagePlus, 'info'],
@@ -20,6 +21,15 @@ export default function NotificationBell() {
   const { items, unread, markRead, markAllRead } = useNotifications();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [sound, setSound] = useState(soundEnabled);
+
+  // Son et voix des nouvelles notifications : activés par défaut, l'utilisateur peut les couper
+  const toggleSound = () => {
+    const next = !sound;
+    setSoundEnabled(next);
+    setSound(next);
+    if (next) playNotificationAlert(null, t('notif.voiceOn')); // aperçu du son
+  };
   const ref = useRef(null);
   const panelId = useId();
 
@@ -61,6 +71,10 @@ export default function NotificationBell() {
           <motion.div id={panelId} role="dialog" aria-label={t('notif.title')} className="bell-panel card" initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }} transition={{ duration: 0.16 }}>
             <div className="bell-head">
               <h2>{t('notif.title')}</h2>
+              <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={toggleSound} aria-pressed={sound}
+                aria-label={sound ? t('notif.soundOff') : t('notif.soundOn')} title={sound ? t('notif.soundOff') : t('notif.soundOn')}>
+                {sound ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
+              </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={markAllRead} disabled={unread === 0}>
                 <CheckCheck size={16} aria-hidden /> {t('notif.markAll')}
               </button>

@@ -1,4 +1,7 @@
-// Panier / « Ma commande » + date et heure de retrait (obligatoires) + envoi de la commande (création en base puis ouverture de WhatsApp)
+// Panier / « Ma commande » + date et heure de retrait (obligatoires) + envoi de la commande.
+// Après la création en base, la page de confirmation envoie le bon de commande en image sur WhatsApp
+// (automatiquement par l'API si elle est configurée, sinon par le partage du téléphone).
+// Seul un ordinateur sans API ouvre WhatsApp tout de suite, en texte (le lien du reçu montre l'aperçu du bon).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { t } from '../texts';
@@ -9,6 +12,7 @@ import { api } from '../lib/api';
 import { codeText, errorText } from '../lib/errors';
 import { formatPickup, formatPrice } from '../lib/format';
 import { maxDateStr, slotIsPast, timeSlots, todayStr } from '../lib/pickup';
+import { deviceCanShareImages } from '../lib/share';
 import { useCart } from '../context/CartContext';
 import { useShop } from '../context/ShopContext';
 import AnimatedNumber from '../components/ui/AnimatedNumber';
@@ -20,6 +24,8 @@ import Field from '../components/ui/Field';
 
 export default function Cart() {
   const { items, count, total, setQuantity, remove, clear, sync } = useCart();
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
   const { shop } = useShop();
   const navigate = useNavigate();
   const [sending, setSending] = useState(false);
@@ -37,14 +43,20 @@ export default function Cart() {
   // Resynchronise le panier avec le catalogue réel (prix, stock, articles retirés)
   const refresh = useCallback(async (silent = false) => {
     try {
-      const { items: articles } = await api.get('/api/articles', { limit: 200 });
-      const report = sync(articles);
+      // Chaque article du panier est relu (un article supprimé répond 404 et sera retiré du panier)
+      const fetched = await Promise.all(
+        itemsRef.current.map((i) => api.get(`/api/articles/${i.articleId}`).catch((err) => {
+          if (err.status === 404) return null;
+          throw err;
+        }))
+      );
+      const report = sync(fetched.filter(Boolean));
       if (report.removed.length) toast.error(t('cart.removedUnavailable', { names: report.removed.join(', ') }), { duration: 6000 });
       else if (report.changed.length && !silent) toast(t('cart.updated', { names: report.changed.join(', ') }), { duration: 5000 });
     } catch {
       /* hors ligne : on garde le panier tel quel, le serveur revérifiera à l'envoi */
     }
-  }, [sync, t]);
+  }, [sync]);
 
   useEffect(() => {
     if (syncedOnce.current) return;
@@ -81,8 +93,9 @@ export default function Cart() {
     }
 
     setSending(true);
-    // Fenêtre ouverte tout de suite (pendant le clic) : sinon les navigateurs mobiles bloquent le popup WhatsApp
-    const waWindow = window.open('about:blank', '_blank');
+    // Ordinateur sans API WhatsApp : fenêtre ouverte tout de suite (pendant le clic), sinon le navigateur bloque le popup
+    const openNow = !shop?.whatsappApi && !deviceCanShareImages();
+    const waWindow = openNow ? window.open('about:blank', '_blank') : null;
     try {
       const { order, whatsappUrl, whatsappMessage } = await api.post('/api/orders', {
         items: items.map((i) => ({ articleId: i.articleId, quantity: i.quantity })),

@@ -1,11 +1,14 @@
 // Commandes : création (client), annulation (client), consultation, changement de statut (admin)
 const crypto = require('crypto');
+const path = require('path');
 const prisma = require('../prisma');
 const config = require('../config');
 const { HttpError, asyncHandler, paginate, pageResult } = require('../utils/http');
 const { round2 } = require('../constants');
 const { digitsOf, looksLikePhone } = require('../utils/phone');
-const { buildOrderMessage, buildWhatsappUrl, clientLabel } = require('../utils/whatsapp');
+const { buildOrderMessage, buildWhatsappUrl, clientLabel, pickupLabel, fmt } = require('../utils/whatsapp');
+const { sendOrder } = require('../utils/whatsappApi');
+const { publicPathOf, removeReceivedFiles } = require('../utils/files');
 const { notifyAdmins, notifyUser } = require('../utils/notify');
 
 const CLIENT_CANCELLABLE = ['EN_ATTENTE', 'CONFIRMEE']; // un client ne peut plus annuler une fois la commande prête ou récupérée
@@ -94,7 +97,49 @@ const create = asyncHandler(async (req, res) => {
     order,
     whatsappMessage: message,
     whatsappUrl: buildWhatsappUrl(shop?.whatsapp, message), // null si le numéro de la boutique n'est pas renseigné
+    whatsappApi: config.whatsapp.enabled, // true : la commande partira automatiquement par l'API WhatsApp
   });
+});
+
+// POST /api/orders/:id/image — bon de commande en image (photos, noms, prix, retrait, total), dessiné par le navigateur
+// du client juste après la commande. Si l'API WhatsApp Business est configurée, il est aussitôt envoyé à la boutique.
+// Réponse : { image, whatsapp: 'sent' | 'failed' | 'off' }
+const attachImage = asyncHandler(async (req, res) => {
+  const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: orderInclude });
+  if (!order || order.userId !== req.user.id) throw new HttpError(404, 'order_not_found');
+  if (!req.file) throw new HttpError(400, 'image_required');
+
+  // La première image est gardée (un deuxième envoi, ex. page rechargée, ne remplace rien)
+  let image = order.image;
+  if (image) removeReceivedFiles(req);
+  else {
+    image = publicPathOf(req.file);
+    await prisma.order.update({ where: { id: order.id }, data: { image } });
+  }
+
+  let whatsapp = 'off';
+  if (config.whatsapp.enabled) {
+    // Réservation atomique : deux envois simultanés ne produisent pas deux messages
+    const { count } = await prisma.order.updateMany({ where: { id: order.id, whatsappSentAt: null }, data: { whatsappSentAt: new Date() } });
+    if (count === 0) whatsapp = 'sent';
+    else {
+      try {
+        const shop = await prisma.shopInfo.findUnique({ where: { id: 1 } });
+        await sendOrder({
+          to: shop?.whatsapp,
+          imagePath: path.join(config.uploadDir, path.basename(image)),
+          caption: buildOrderMessage({ ...order, image }, order.user, { baseUrl: baseUrlOf(req), shop }),
+          summary: { id: `n° ${order.id}`, client: clientLabel(order.user), pickup: pickupLabel(order.pickupAt), total: `${fmt(order.total)} FCFA` },
+        });
+        whatsapp = 'sent';
+      } catch (err) {
+        await prisma.order.update({ where: { id: order.id }, data: { whatsappSentAt: null } });
+        console.error(`WhatsApp (commande n° ${order.id}) non envoyé : ${err.message}`);
+        whatsapp = 'failed';
+      }
+    }
+  }
+  res.json({ image, whatsapp });
 });
 
 // GET /api/orders/my — commandes du client connecté
@@ -119,7 +164,12 @@ const whatsapp = asyncHandler(async (req, res) => {
     await prisma.order.update({ where: { id: order.id }, data: { token: order.token } });
   }
   const message = buildOrderMessage(order, order.user, { baseUrl: baseUrlOf(req), shop });
-  res.json({ whatsappMessage: message, whatsappUrl: buildWhatsappUrl(shop?.whatsapp, message) });
+  res.json({
+    whatsappMessage: message,
+    whatsappUrl: buildWhatsappUrl(shop?.whatsapp, message),
+    whatsappApi: config.whatsapp.enabled,
+    whatsappSent: Boolean(order.whatsappSentAt),
+  });
 });
 
 // GET /api/orders/:id — le client ne voit que ses commandes, l'admin voit tout
@@ -224,4 +274,4 @@ const cancelMine = asyncHandler(async (req, res) => {
   res.json(order);
 });
 
-module.exports = { create, listMine, whatsapp, getOne, listAll, pendingCount, updateStatus, cancelMine };
+module.exports = { create, attachImage, listMine, whatsapp, getOne, listAll, pendingCount, updateStatus, cancelMine };

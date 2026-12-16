@@ -1,15 +1,24 @@
-// Inscription (clients uniquement), connexion, profil et changement de mot de passe
+// Inscription (clients uniquement), connexion, déconnexion, profil et changement de mot de passe.
+// Une seule session par compte : se connecter sur un nouvel appareil déconnecte l'appareil précédent.
 const bcrypt = require('bcryptjs');
 const prisma = require('../prisma');
 const { HttpError, asyncHandler } = require('../utils/http');
 const { phoneCandidates } = require('../utils/phone');
-const { signToken } = require('../utils/session');
+const { signToken, startSession, endSession } = require('../utils/session');
+const { endOtherSessions } = require('../utils/sse');
 
 const publicUser = (u) => ({ id: u.id, phone: u.phone, firstName: u.firstName || '', lastName: u.lastName || '', role: u.role, createdAt: u.createdAt });
 
 // Hash factice : quand le numéro est inconnu, on fait quand même une vérification bcrypt,
 // pour que le temps de réponse ne révèle pas si le numéro a un compte.
 const DUMMY_HASH = bcrypt.hashSync('compte-inexistant', 10);
+
+// Ouvre la session de cet appareil et ferme celle des autres (y compris leur flux temps réel)
+async function openSession(userId) {
+  const user = await startSession(userId);
+  endOtherSessions(user.id, user.sessionId);
+  return { token: signToken(user), user: publicUser(user) };
+}
 
 // POST /api/auth/register — crée un compte CLIENT.
 // Le rôle n'est jamais lu depuis la requête : les comptes ADMIN sont créés uniquement dans le code (seed).
@@ -18,10 +27,10 @@ const register = asyncHandler(async (req, res) => {
 
   if (await prisma.user.findUnique({ where: { phone } })) throw new HttpError(409, 'phone_taken');
 
-  const user = await prisma.user.create({
+  const created = await prisma.user.create({
     data: { phone, firstName, lastName, password: await bcrypt.hash(password, 10), role: 'CLIENT' },
   });
-  res.status(201).json({ token: signToken(user), user: publicUser(user) });
+  res.status(201).json(await openSession(created.id));
 });
 
 // POST /api/auth/login
@@ -33,7 +42,14 @@ const login = asyncHandler(async (req, res) => {
   const ok = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
   if (!user || !ok) throw new HttpError(401, 'login_failed');
 
-  res.json({ token: signToken(user), user: publicUser(user) });
+  res.json(await openSession(user.id));
+});
+
+// POST /api/auth/logout — ferme la session : le jeton de cet appareil ne fonctionne plus
+const logout = asyncHandler(async (req, res) => {
+  await endSession(req.user.id);
+  endOtherSessions(req.user.id, null, 'logged_out');
+  res.json({ ok: true });
 });
 
 // GET /api/auth/me
@@ -47,8 +63,9 @@ const changePassword = asyncHandler(async (req, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
   if (!(await bcrypt.compare(currentPassword, user.password))) throw new HttpError(401, 'current_password_wrong');
 
-  const updated = await prisma.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(newPassword, 10) } });
-  res.json({ message: 'Mot de passe modifié avec succès.', token: signToken(updated) });
+  await prisma.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(newPassword, 10) } });
+  const { token } = await openSession(user.id);
+  res.json({ message: 'Mot de passe modifié avec succès.', token });
 });
 
-module.exports = { register, login, me, changePassword };
+module.exports = { register, login, logout, me, changePassword };

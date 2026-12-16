@@ -36,6 +36,7 @@ Comptes créés par le seed (les comptes **admin sont créés uniquement dans le
 |---|---|---|---|
 | POST | `/api/auth/register` | public | `{ lastName, firstName, phone, password, confirmPassword }` → `{ token, user }` (rôle CLIENT forcé) |
 | POST | `/api/auth/login` | public | `{ phone, password }` → `{ token, user }` |
+| POST | `/api/auth/logout` | connecté | Ferme la session (le jeton ne fonctionne plus) |
 | GET | `/api/auth/me` | connecté | `{ user }` |
 | PATCH | `/api/auth/password` | connecté | `{ currentPassword, newPassword }` |
 
@@ -56,6 +57,7 @@ Comptes créés par le seed (les comptes **admin sont créés uniquement dans le
 | POST | `/api/orders` | client | `{ items: [{ articleId, quantity }], pickupDate: "AAAA-MM-JJ", pickupTime: "HH:MM" }`. Retrait **obligatoire**, dans le futur (30 min mini, 60 jours maxi), dans les heures de retrait de la boutique. Renvoie `{ order, whatsappMessage, whatsappUrl }` |
 | GET | `/api/orders/my` | client | Mes commandes |
 | PATCH | `/api/orders/:id/cancel` | client | Annule SA commande, **seulement** si « en attente » ou « confirmée » (sinon 409). Remet le stock, prévient l'admin |
+| POST | `/api/orders/:id/image` | client (siennes) | Bon de commande en image (multipart, champ `image`) ; envoyé à la boutique par l'API WhatsApp si elle est configurée → `{ image, whatsapp: 'sent' \| 'failed' \| 'off' }` |
 | GET | `/api/orders/:id/whatsapp` | client (siennes) / admin | Message et lien WhatsApp de la commande |
 | GET | `/api/orders/:id` | client (siennes) / admin | Détail |
 | GET | `/api/orders` | admin | Filtres : `status`, `client` (nom ou téléphone), `from`, `to`, `page`, `limit` ; renvoie aussi `pendingCount` |

@@ -29,6 +29,7 @@ const upload = multer({
 
 module.exports = {
   uploadArticleImage: upload.single('image'),
+  uploadOrderImage: upload.single('image'), // bon de commande en image (créé par le navigateur du client)
   uploadShopImages: upload.fields([
     { name: 'logo', maxCount: 1 },
     { name: 'banner', maxCount: 1 },

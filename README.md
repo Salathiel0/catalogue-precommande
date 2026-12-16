@@ -71,13 +71,43 @@ Le site est écrit en **français** (`client/src/texts/fr.json`) et traduit à l
 - **Empêcher la traduction** d'un élément : lui ajouter `translate="no"` (ou la classe `notranslate`). C'est déjà le cas du nom de la boutique.
 - Le message WhatsApp et le reçu public sont en français.
 
-## Message WhatsApp et photos
+## Connexion : un seul appareil par compte
 
-Un lien `wa.me` ne peut contenir que du texte, jamais d'image. Solution retenue, gratuite : chaque article du message est suivi d'un **lien vers sa photo**. Pour que ces liens s'ouvrent sur le téléphone de l'admin, le site doit être en ligne (voir `PUBLIC_URL` plus bas). Sur téléphone, un bouton « Envoyer avec les photos » joint en plus les **vraies photos** grâce au partage du navigateur : le client choisit ensuite la conversation de la boutique. Pour un envoi 100 % automatique (images comprises, sans action du client), il faudrait l'API **WhatsApp Business Cloud** de Meta (compte entreprise vérifié, modèles de messages approuvés, facturation à la conversation).
+Chaque compte (client ou admin) n'a qu'**une session active**. Se connecter sur un nouvel appareil **déconnecte l'appareil précédent** : il reçoit tout de suite le message « Votre compte vient d'être connecté sur un autre appareil » (grâce au flux temps réel), ou à sa prochaine action. Le bouton « Se déconnecter » ferme la session aussi côté serveur : le jeton ne peut plus servir, même copié. Changer de mot de passe ferme les sessions des autres appareils. Les onglets d'un même navigateur partagent la même session.
+
+## Message WhatsApp : le bon de commande en une image
+
+À chaque commande, le site dessine un **bon de commande en une seule image** : photo de chaque article, nom, quantité, prix, date et heure de retrait, total. Le message WhatsApp, c'est **cette image avec tout le détail en texte comme légende** : la boutique reçoit un seul message, sans photos envoyées à part.
+
+Il y a trois façons d'envoyer ce bon, et le site choisit tout seul :
+
+1. **API WhatsApp Business configurée** (recommandé) : le serveur envoie le bon **automatiquement** au WhatsApp de la boutique, sans aucune action du client. Voir ci-dessous.
+2. **Sans API, sur téléphone** : le client touche « Envoyer sur WhatsApp ». Le téléphone ouvre WhatsApp avec l'image et le texte, et le client choisit la conversation de la boutique.
+3. **Sans API, sur ordinateur** : WhatsApp Web s'ouvre avec le texte (un lien `wa.me` ne peut pas contenir d'image). Le lien du reçu, placé en premier, s'affiche avec l'aperçu du bon en image. Le client peut aussi télécharger l'image et la joindre.
+
+Le bon est aussi visible par l'admin, dans le détail de chaque commande.
+
+### Activer l'envoi automatique (API WhatsApp Business de Meta)
+
+1. Sur **developers.facebook.com**, créez une application de type « Business », ajoutez le produit **WhatsApp**, puis associez un numéro de téléphone (Meta fournit un numéro de test gratuit pour essayer).
+2. Notez l'**identifiant du numéro** (Phone number ID) et créez un **jeton d'accès permanent** (utilisateur système dans le Business Manager, permission `whatsapp_business_messaging`).
+3. Dans `server/.env` (ou dans **Environment** sur Render), ajoutez :
+   ```
+   WHATSAPP_TOKEN="votre jeton"
+   WHATSAPP_PHONE_NUMBER_ID="identifiant du numéro"
+   ```
+   Le bon est envoyé au numéro WhatsApp renseigné dans **Ma boutique** (ou à `WHATSAPP_TO` s'il est rempli).
+4. **Règle des 24 heures de Meta** : un message libre (image + légende) n'est accepté que si la boutique a écrit au numéro de l'API dans les dernières 24 h. Pour que les commandes arrivent à tout moment, créez un **modèle de message** dans le WhatsApp Manager, faites-le approuver, puis renseignez `WHATSAPP_TEMPLATE` (son nom) et `WHATSAPP_TEMPLATE_LANG` (ex. `fr`). Ce modèle doit avoir :
+   - un en-tête de type **Image** ;
+   - un corps avec 4 variables, par exemple : « Nouvelle commande {{1}} de {{2}}. Retrait : {{3}}. Total : {{4}}. Détail dans l'image. »
+
+Si l'envoi automatique échoue (jeton expiré, fenêtre de 24 h dépassée…), la commande reste enregistrée, l'erreur est écrite dans le journal du serveur, et le client voit le bouton WhatsApp de secours.
 
 ## Notifications
 
 Technique retenue : **Server-Sent Events (SSE)**. Le serveur garde une connexion ouverte avec chaque navigateur connecté et pousse chaque notification instantanément. C'est plus simple et plus léger que les WebSockets (flux à sens unique, aucune dépendance, reconnexion automatique), et un rattrapage toutes les 30 secondes couvre les coupures. Les notifications sont enregistrées en base (table `Notification`) : elles ne se perdent pas si l'utilisateur est hors ligne.
+
+**Son et voix** : chaque nouvelle notification joue un carillon, puis une voix dit « Vous avez une nouvelle notification ». Un seul onglet sonne si plusieurs sont ouverts. Les navigateurs n'autorisent le son qu'après un premier clic ou une première touche sur la page : avant cela, la notification s'affiche sans son. L'icône de haut-parleur, dans le panneau des notifications, coupe ou rétablit le son.
 
 ## API
 
@@ -115,6 +145,17 @@ catalogue-precommande/
 
 ---
 
+## Nouveautés : connexion unique, son des notifications, bon de commande WhatsApp en image
+
+**Mise à jour d'une base existante** : arrêtez le site (`Ctrl + C`), puis `npm run setup` et `npm run dev`. Trois colonnes sont ajoutées (`User.sessionId`, `Order.image`, `Order.whatsappSentAt`), sans rien effacer. Chacun devra se reconnecter une fois.
+
+Corrections faites en même temps :
+- la déconnexion ferme aussi la session côté serveur ; sans réseau au démarrage, le site ne déconnecte plus l'utilisateur ;
+- le panier vérifie chaque article directement (avant : seulement les 200 premiers du catalogue) et se met à jour quand le nom ou la photo d'un article change ;
+- admin, Commandes : le menu de statut ne se referme plus tout seul pendant le choix (il était recréé à chaque affichage) ;
+- les photos des articles de démonstration (`/demo/…`) apparaissent dans le reçu et son aperçu WhatsApp ;
+- connexion ou déconnexion dans un onglet : les autres onglets suivent.
+
 ## Nouveautés : traduction par Google Traduction, message WhatsApp détaillé, totaux admin
 
 **Mise à jour d'une base existante** : arrêtez le serveur puis lancez, dans `server/`, `npx prisma db push --accept-data-loss` (supprime uniquement les anciennes colonnes de traduction : `translations`, `sourceLang`, `lang`).
@@ -123,7 +164,7 @@ catalogue-precommande/
 Voir la section « Langues » plus haut : tout le site est traduit par Google Traduction, il n'y a plus de traductions enregistrées en base.
 
 ### Message WhatsApp à l'envoi de la commande
-Il contient : « en attente de confirmation », un lien vers le reçu (photos), le nom du client, la date de retrait, et pour chaque article : nom, prix unitaire, quantité, sous-total et lien de la photo, puis le **total** et une demande de confirmation. WhatsApp (lien wa.me) ne peut pas joindre de fichiers : sur téléphone, le bouton « Envoyer avec les photos » joint les vraies photos. **En ligne, renseignez `PUBLIC_URL` dans `server/.env`** pour que les liens des photos et du reçu fonctionnent chez la boutique.
+Remplacé par le **bon de commande en une image** : voir la section « Message WhatsApp » plus haut. **En ligne, renseignez `PUBLIC_URL` dans `server/.env`** pour que le lien du reçu fonctionne chez la boutique.
 
 ### Tableau de bord admin
 Nouvelles cartes : valeur totale de tous les articles ajoutés (avec nombre d'articles et d'exemplaires) et total des commandes récupérées (statut « Récupérée »).

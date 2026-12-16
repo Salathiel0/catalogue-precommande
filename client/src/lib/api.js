@@ -6,7 +6,8 @@ const TOKEN_KEY = 'catalogue_token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => (token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY));
 
-// Appelé quand le serveur répond 401 (session expirée) : l'AuthContext s'y branche
+// Appelé quand le serveur répond 401 (session expirée, ou compte connecté sur un autre appareil) : l'AuthContext s'y branche.
+// Reçoit le code de l'erreur (« session_replaced », « session_expired »…).
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
@@ -50,7 +51,8 @@ async function request(path, { method = 'GET', body, params } = {}) {
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401 && token && !NO_LOGOUT_ON_401.includes(path)) onUnauthorized();
+    // Seulement si le jeton refusé est toujours celui du navigateur (un autre onglet a pu se reconnecter entre-temps)
+    if (res.status === 401 && token && token === getToken() && !NO_LOGOUT_ON_401.includes(path)) onUnauthorized(data?.code);
     throw new ApiError(data?.message || 'Une erreur est survenue. Réessayez.', res.status, data?.errors, data?.code, data?.params);
   }
   return data;

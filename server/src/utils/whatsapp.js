@@ -1,8 +1,10 @@
-// Message WhatsApp de commande (en français) et lien wa.me.
+// Texte WhatsApp d'une commande (en français) et lien wa.me.
 //
-// Limite de WhatsApp : un lien wa.me ne peut contenir que du TEXTE, jamais d'image. Le message contient donc :
-//  - le lien du REÇU de la commande, placé en premier : WhatsApp en affiche un aperçu avec la photo ;
-//  - pour chaque article : nom, prix unitaire, quantité, sous-total et lien de sa photo.
+// Ce texte accompagne le BON DE COMMANDE en image (photos, noms, prix, retrait, total) :
+//  - envoyé automatiquement par l'API WhatsApp Business si elle est configurée (utils/whatsappApi.js) ;
+//  - sinon partagé par le client depuis son téléphone : image + texte dans un seul message ;
+//  - sur ordinateur, lien wa.me (texte seul, WhatsApp n'accepte pas d'image dans un lien) : le lien du reçu,
+//    placé en premier, s'affiche avec l'aperçu du bon de commande.
 const config = require('../config');
 const { digitsOf, normalizePhone } = require('./phone');
 const { T: t, fill, LOCALE } = require('./serverTexts');
@@ -29,8 +31,8 @@ const orderedLabel = (createdAt) => {
   return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(shifted);
 };
 
-// Lien public vers la photo d'un article (null si pas de photo hébergée)
-const photoUrl = (image, baseUrl) => (image && image.startsWith('/uploads/') && baseUrl ? `${baseUrl}${image}` : null);
+// Lien public vers une image du site : photo envoyée (/uploads/…) ou photo de démonstration (/demo/…)
+const photoUrl = (image, baseUrl) => (image && /^\/(uploads|demo)\//.test(image) && baseUrl ? `${baseUrl}${image}` : null);
 
 function buildOrderMessage(order, user, { baseUrl, shop } = {}) {
   const lines = [`🛒 *${fill(t.orderTitle, { id: order.id })}*`, `⏳ *${t.waiting}*`];
@@ -48,15 +50,9 @@ function buildOrderMessage(order, user, { baseUrl, shop } = {}) {
   const units = order.items.reduce((s, it) => s + it.quantity, 0);
   lines.push('', `📦 *${fill(t.items, { n: units })}*`);
   order.items.forEach((it, i) => {
-    lines.push(`*${i + 1}. ${it.article.name}*`);
-    lines.push(`   • ${t.unitPrice} : ${fmt(it.unitPrice)} FCFA`);
-    lines.push(`   • ${t.quantity} : ${it.quantity}`);
-    lines.push(`   • ${t.subtotal} : ${fmt(it.unitPrice * it.quantity)} FCFA`);
-    const photo = photoUrl(it.article.image, baseUrl);
-    if (photo) lines.push(`   📷 ${photo}`);
-    lines.push('');
+    lines.push(`${i + 1}. *${it.article.name}* — ${it.quantity} × ${fmt(it.unitPrice)} = ${fmt(it.unitPrice * it.quantity)} FCFA`);
   });
-
+  lines.push('');
   lines.push('━━━━━━━━━━━━');
   lines.push(`💰 *${t.total} : ${fmt(order.total)} FCFA*`);
   lines.push(`💳 ${t.payment}`);

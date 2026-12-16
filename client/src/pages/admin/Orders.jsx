@@ -6,7 +6,7 @@ import { t } from '../../texts';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, Eye, MessageCircle, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../lib/api';
+import { api, assetUrl } from '../../lib/api';
 import { errorText } from '../../lib/errors';
 import { displayName, formatDateTime, formatPhone, formatPickup, formatPickupParts, formatPrice, ORDER_STATUS_LIST, whatsappLink } from '../../lib/format';
 import { useNotifications } from '../../context/NotificationContext';
@@ -72,7 +72,8 @@ export default function Orders() {
     }
   };
 
-  const StatusSelect = ({ order, label }) => (
+  // Fonction de rendu (et non composant défini ici) : sinon le menu serait recréé à chaque affichage et se refermerait
+  const statusSelect = (order, label) => (
     <select className="select status-select" aria-label={label} value={order.status} disabled={updatingId === order.id} onChange={(e) => changeStatus(order, e.target.value)}>
       {ORDER_STATUS_LIST.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
     </select>
@@ -127,7 +128,7 @@ export default function Orders() {
                       </td>
                       <td className="num" data-label={t('ord.colTotal')}>{formatPrice(o.total)}</td>
                       <td className="muted hide-md" data-label={t('ord.colDate')} style={{ whiteSpace: 'nowrap' }}>{formatDateTime(o.createdAt)}</td>
-                      <td data-label={t('ord.colStatus')}><StatusSelect order={o} label={t('ord.statusOf', { id: o.id })} /></td>
+                      <td data-label={t('ord.colStatus')}>{statusSelect(o, t('ord.statusOf', { id: o.id }))}</td>
                       <td className="cell-actions"><div className="actions"><Button variant="ghost" size="sm" icon={Eye} onClick={() => setDetail(o)}>{t('ord.detail')}</Button></div></td>
                     </motion.tr>
                   ))}
@@ -158,8 +159,14 @@ export default function Orders() {
               ))}
             </ul>
             <div className="sum-row total"><span>{t('cart.total')}</span><strong>{formatPrice(detail.total)}</strong></div>
+            {detail.image && (
+              <figure className="bon-preview">
+                <a href={assetUrl(detail.image)} target="_blank" rel="noreferrer"><img src={assetUrl(detail.image)} alt={t('confirm.bonAlt', { id: detail.id })} loading="lazy" /></a>
+                <figcaption className="muted small">{detail.whatsappSentAt ? t('ord.bonSent') : t('ord.bonCaption')}</figcaption>
+              </figure>
+            )}
             <div className="modal-actions">
-              <StatusSelect order={detail} label={t('ord.changeStatus')} />
+              {statusSelect(detail, t('ord.changeStatus'))}
               <a className="btn btn-whatsapp" target="_blank" rel="noreferrer" href={whatsappLink(detail.user.phone, t('ord.whatsappText', { id: detail.id, total: formatPrice(detail.total) }))}>
                 <MessageCircle size={18} aria-hidden /> {t('ord.contactWhatsapp')}
               </a>

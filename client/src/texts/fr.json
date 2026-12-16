@@ -240,14 +240,19 @@
     "notFoundText": "Nous n’avons pas retrouvé cette commande.",
     "notFoundTitle": "Commande introuvable",
     "openWhatsapp": "Ouvrir WhatsApp",
-    "shareHint": "Sur téléphone, « Envoyer avec les photos » joint les vraies photos : vous choisissez ensuite la conversation de la boutique.",
+    "shareHint": "« Envoyer sur WhatsApp » envoie un seul message à la boutique : le bon de commande en image (photos, noms, prix, retrait, total) avec le détail en texte. Choisissez ensuite la conversation de la boutique.",
     "shareTitle": "Commande n° {{id}}",
-    "shareUnsupported": "Votre appareil ne permet pas d’envoyer les photos ainsi. Utilisez le bouton WhatsApp : le message contient les liens des photos.",
-    "shareWithPhotos": "Envoyer avec les photos",
+    "shareUnsupported": "Votre appareil ne permet pas d’envoyer l’image ainsi : WhatsApp s’ouvre avec le texte de la commande et le lien du bon de commande.",
     "text": "Vous pouvez venir la récupérer en boutique à l’heure choisie. L’équipe vous contactera sur WhatsApp pour la confirmer.",
     "title": "Votre commande a bien été envoyée !",
     "waiting": "En attente de confirmation par la boutique",
-    "whatsappHint": "WhatsApp ne s’est pas ouvert ? Utilisez le bouton vert : le message contient les articles, leurs photos (liens), le total et l’heure de retrait."
+    "whatsappHint": "WhatsApp ne s’est pas ouvert ? Utilisez le bouton vert : le message contient les articles, les prix, le retrait, le total et le lien du bon de commande en image. Vous pouvez aussi télécharger l’image et la joindre.",
+    "sentByApi": "Votre commande a été envoyée automatiquement à la boutique sur WhatsApp, avec les photos.",
+    "sendWhatsapp": "Envoyer sur WhatsApp",
+    "downloadBon": "Télécharger le bon de commande",
+    "bonAlt": "Bon de commande n° {{id}} : photos, prix, retrait et total",
+    "bonCaption": "Votre bon de commande : c’est cette image que reçoit la boutique.",
+    "apiFailed": "L’envoi automatique à la boutique n’a pas fonctionné : utilisez le bouton WhatsApp ci-dessus. Votre commande est bien enregistrée."
   },
   "dash": {
     "allAvailable": "Tous disponibles",
@@ -360,7 +365,9 @@
     "too_many_streams": "Trop de connexions ouvertes. Fermez quelques onglets.",
     "upload_error": "Erreur lors de l’envoi du fichier.",
     "validation": "Données invalides.",
-    "whatsapp_invalid": "Numéro WhatsApp invalide (8 à 15 chiffres, avec l’indicatif)."
+    "whatsapp_invalid": "Numéro WhatsApp invalide (8 à 15 chiffres, avec l’indicatif).",
+    "session_replaced": "Votre compte vient d’être connecté sur un autre appareil : vous avez été déconnecté ici.",
+    "image_required": "Image manquante."
   },
   "landing": {
     "address": "Adresse",
@@ -447,7 +454,11 @@
     "openUnread_one": "Notifications, {{count}} non lue",
     "openUnread_other": "Notifications, {{count}} non lues",
     "title": "Notifications",
-    "unread": "Non lue"
+    "unread": "Non lue",
+    "voice": "Vous avez une nouvelle notification",
+    "voiceOn": "Son des notifications activé",
+    "soundOn": "Activer le son des notifications",
+    "soundOff": "Couper le son des notifications"
   },
   "ord": {
     "allStatuses": "Tous les statuts",
@@ -478,7 +489,9 @@
     "statusOf": "Statut de la commande {{id}}",
     "title": "Commandes",
     "to": "Au",
-    "whatsappText": "Bonjour, concernant votre commande n° {{id}} ({{total}}) :"
+    "whatsappText": "Bonjour, concernant votre commande n° {{id}} ({{total}}) :",
+    "bonSent": "Bon de commande envoyé automatiquement sur WhatsApp.",
+    "bonCaption": "Bon de commande créé par le client."
   },
   "orders": {
     "cancel": "Annuler la commande",
