@@ -1,19 +1,19 @@
 // Panier / « Ma commande » + date et heure de retrait (obligatoires) + envoi de la commande.
-// Après la création en base, la page de confirmation envoie le bon de commande en image sur WhatsApp
-// (automatiquement par l'API si elle est configurée, sinon par le partage du téléphone).
-// Seul un ordinateur sans API ouvre WhatsApp tout de suite, en texte (le lien du reçu montre l'aperçu du bon).
+// « Envoyer ma commande » ouvre une vérification (client, retrait, articles, total, note) ;
+// « Confirmer et envoyer » enregistre la commande et la transmet à la boutique sur WhatsApp.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { t } from '../texts';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarClock, Minus, Plus, Send, Trash2 } from 'lucide-react';
+import { CalendarClock, MessageCircle, Minus, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { codeText, errorText } from '../lib/errors';
 import { formatPickup, formatPrice } from '../lib/format';
 import { maxDateStr, slotIsPast, timeSlots, todayStr } from '../lib/pickup';
-import { deviceCanShareImages, shareOrderImage } from '../lib/share';
-import { preloadOrderPhotos, rememberBon, renderOrderImage } from '../lib/orderImage';
+import { preloadOrderPhotos } from '../lib/orderImage';
+import { openPendingWindow, uploadBon, waKey } from '../lib/orderSend';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useShop } from '../context/ShopContext';
 import AnimatedNumber from '../components/ui/AnimatedNumber';
@@ -22,6 +22,8 @@ import Button, { LinkButton } from '../components/ui/Button';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import EmptyState from '../components/ui/EmptyState';
 import Field from '../components/ui/Field';
+import Modal from '../components/ui/Modal';
+import OrderSummary from '../components/OrderSummary';
 
 export default function Cart() {
   const { items, count, total, setQuantity, remove, clear, sync } = useCart();
@@ -34,6 +36,9 @@ export default function Cart() {
   const [pickupDate, setPickupDate] = useState('');
   const [pickupTime, setPickupTime] = useState('');
   const [pickupErrors, setPickupErrors] = useState({});
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const { user } = useAuth();
   const syncedOnce = useRef(false);
   const pickupRef = useRef(null);
 
@@ -88,7 +93,8 @@ export default function Cart() {
     return er;
   };
 
-  const submit = async () => {
+  // 1er clic : vérification du retrait puis fenêtre de vérification (récapitulatif complet + note pour la boutique)
+  const review = () => {
     if (items.length === 0) return;
     const er = validatePickup();
     setPickupErrors(er);
@@ -97,38 +103,41 @@ export default function Cart() {
       pickupRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    setReviewOpen(true);
+  };
 
+  // 2e clic « Confirmer et envoyer » :
+  //  - la commande est enregistrée, puis le bon de commande (image) est préparé et enregistré sur le serveur ;
+  //  - API WhatsApp active : le serveur l'envoie lui-même à la boutique ;
+  //  - sinon : WhatsApp s'ouvre directement dans la conversation de la boutique, message complet prêt à envoyer
+  //    (l'onglet est ouvert pendant le clic, sinon le navigateur le bloquerait).
+  const confirmSend = async () => {
     setSending(true);
-    // Sans API WhatsApp, le message est préparé dès le clic :
-    //  - téléphone : WhatsApp s'ouvre avec le bon en image + le détail en texte, prêt à envoyer ;
-    //  - ordinateur : WhatsApp Web s'ouvre avec le texte (fenêtre ouverte pendant le clic, sinon le navigateur la bloque).
-    // Avec l'API, rien à faire : la page de confirmation envoie le bon automatiquement à la boutique.
-    const shareMode = !shop?.whatsappApi && deviceCanShareImages();
-    const openNow = !shop?.whatsappApi && !shareMode;
-    const waWindow = openNow ? window.open('about:blank', '_blank') : null;
+    const viaApi = !!shop?.whatsappApi;
+    const waWindow = viaApi ? null : openPendingWindow(shop?.name);
     try {
-      const { order, whatsappUrl, whatsappMessage } = await api.post('/api/orders', {
+      const { order, whatsappUrl, whatsappMessage, receiptUrl } = await api.post('/api/orders', {
         items: items.map((i) => ({ articleId: i.articleId, quantity: i.quantity })),
         pickupDate,
         pickupTime,
+        note: note.trim() || undefined,
       });
-      sessionStorage.setItem(`catalogue_wa_${order.id}`, JSON.stringify({ whatsappUrl, whatsappMessage }));
-      if (waWindow && whatsappUrl) waWindow.location.href = whatsappUrl;
-      else waWindow?.close();
+      sessionStorage.setItem(waKey(order.id), JSON.stringify({ whatsappUrl, whatsappMessage, receiptUrl }));
+      const sendResult = await uploadBon(order, shop, viaApi ? 15000 : 8000);
+      let opened = false;
+      if (waWindow && !waWindow.closed && whatsappUrl) {
+        waWindow.location.href = whatsappUrl;
+        opened = true;
+      } else waWindow?.close();
       clear();
-      let shared = null;
-      if (shareMode && whatsappUrl) {
-        try {
-          const file = await renderOrderImage(order, shop);
-          rememberBon(order.id, file);
-          shared = await shareOrderImage({ file, text: whatsappMessage, title: t('confirm.shareTitle', { id: order.id }) });
-        } catch {
-          shared = 'unsupported'; // la page de confirmation propose alors le bouton WhatsApp
-        }
-      }
-      navigate(`/order-confirmation/${order.id}`, { state: { order, whatsappUrl, whatsappMessage, shared }, replace: true });
+      setReviewOpen(false);
+      navigate(`/order-confirmation/${order.id}`, {
+        state: { order, whatsappUrl, whatsappMessage, receiptUrl, sendResult, opened },
+        replace: true,
+      });
     } catch (err) {
       waWindow?.close();
+      setReviewOpen(false);
       toast.error(errorText(err), { duration: 6000 });
       if (err.code?.startsWith('pickup_')) setPickupErrors({ [err.code === 'pickup_outside_hours' ? 'time' : 'date']: errorText(err) });
       if (err.status === 409 || err.status === 404) refresh(true); // stock ou article changé : on met à jour l'écran
@@ -212,10 +221,38 @@ export default function Cart() {
             <strong><AnimatedNumber value={total} duration={0.5} format={(n) => formatPrice(n)} /></strong>
           </div>
           <p className="muted small">{t('cart.note')}</p>
-          <Button size="lg" block variant="accent" icon={Send} loading={sending} onClick={submit}>{t('cart.send')}</Button>
+          <Button size="lg" block variant="accent" icon={Send} onClick={review}>{t('cart.send')}</Button>
           <Button variant="ghost" block icon={Trash2} onClick={() => setConfirmClear(true)} disabled={sending}>{t('cart.clear')}</Button>
         </aside>
       </div>
+
+      <Modal open={reviewOpen} onClose={() => !sending && setReviewOpen(false)} title={t('review.title')} wide>
+        <p className="muted small review-intro">{t('review.intro')}</p>
+        <OrderSummary
+          user={user}
+          shop={shop}
+          pickupAt={pickupDate && pickupTime ? `${pickupDate}T${pickupTime}:00.000Z` : null}
+          lines={items.map((i) => ({ key: i.articleId, name: i.name, image: i.image, quantity: i.quantity, unitPrice: i.price }))}
+          total={total}
+        />
+        <Field
+          as="textarea"
+          label={t('review.noteLabel')}
+          placeholder={t('review.notePlaceholder')}
+          maxLength={500}
+          rows={3}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          hint={t('review.noteHint', { count: note.length })}
+        />
+        <p className="review-how small">
+          <MessageCircle size={16} aria-hidden /> {shop?.whatsappApi ? t('review.howApi') : t('review.howWhatsapp')}
+        </p>
+        <div className="review-actions">
+          <Button variant="ghost" icon={Pencil} onClick={() => setReviewOpen(false)} disabled={sending}>{t('review.edit')}</Button>
+          <Button variant="accent" size="lg" icon={Send} loading={sending} onClick={confirmSend}>{t('review.confirm')}</Button>
+        </div>
+      </Modal>
 
       <ConfirmDialog
         open={confirmClear}

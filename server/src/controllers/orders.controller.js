@@ -6,7 +6,7 @@ const config = require('../config');
 const { HttpError, asyncHandler, paginate, pageResult } = require('../utils/http');
 const { round2 } = require('../constants');
 const { digitsOf, looksLikePhone } = require('../utils/phone');
-const { buildOrderMessage, buildWhatsappUrl, clientLabel, pickupLabel, fmt } = require('../utils/whatsapp');
+const { buildOrderMessage, buildWhatsappUrl, clientLabel, pickupLabel, fmt, receiptUrl } = require('../utils/whatsapp');
 const { sendOrder } = require('../utils/whatsappApi');
 const { publicPathOf, removeReceivedFiles } = require('../utils/files');
 const { notifyAdmins, notifyUser } = require('../utils/notify');
@@ -83,7 +83,7 @@ const create = asyncHandler(async (req, res) => {
     }
 
     return tx.order.create({
-      data: { userId: req.user.id, total: round2(total), pickupAt, token: crypto.randomBytes(12).toString('hex'), items: { create: items } },
+      data: { userId: req.user.id, total: round2(total), pickupAt, note: req.body.note, token: crypto.randomBytes(12).toString('hex'), items: { create: items } },
       include: orderInclude,
     });
   });
@@ -98,6 +98,7 @@ const create = asyncHandler(async (req, res) => {
     whatsappMessage: message,
     whatsappUrl: buildWhatsappUrl(shop?.whatsapp, message), // null si le numéro de la boutique n'est pas renseigné
     whatsappApi: config.whatsapp.enabled, // true : la commande partira automatiquement par l'API WhatsApp
+    receiptUrl: receiptUrl(order, baseUrlOf(req)), // bon de commande public (avec les photos)
   });
 });
 
@@ -169,6 +170,7 @@ const whatsapp = asyncHandler(async (req, res) => {
     whatsappUrl: buildWhatsappUrl(shop?.whatsapp, message),
     whatsappApi: config.whatsapp.enabled,
     whatsappSent: Boolean(order.whatsappSentAt),
+    receiptUrl: receiptUrl(order, baseUrlOf(req)),
   });
 });
 

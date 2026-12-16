@@ -73,6 +73,7 @@ model Order {
   status    OrderStatus @default(EN_ATTENTE)
   token     String?     @unique // identifiant secret du reçu public partagé dans le message WhatsApp
   pickupAt  DateTime? // date et heure de retrait choisies par le client (heure locale de la boutique, stockée telle quelle)
+  note      String? // note du client pour la boutique (taille, couleur, précision…)
   image     String? // bon de commande en image (photos, noms, prix, retrait, total), envoyé sur WhatsApp
   whatsappSentAt DateTime? // envoi automatique à la boutique par l'API WhatsApp Business (une seule fois)
   createdAt DateTime    @default(now())

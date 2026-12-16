@@ -83,6 +83,7 @@ const FR = {
   notification_not_found: 'Notification introuvable.',
   receipt_not_found: 'Reçu introuvable.',
   image_required: 'Image manquante.',
+  note_too_long: 'La note est trop longue (500 caractères maximum).',
   login_failed: 'Numéro ou mot de passe incorrect.',
   too_many_orders: 'Vous avez passé beaucoup de commandes en peu de temps. Réessayez dans quelques minutes.',
   too_many_pending: 'Vous avez déjà {max} commandes en attente. Attendez qu’elles soient confirmées ou annulez-en une avant d’en passer une nouvelle.',

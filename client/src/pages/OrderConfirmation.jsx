@@ -1,21 +1,19 @@
-// Confirmation après l'envoi de la commande.
-// Le navigateur dessine le BON DE COMMANDE en une image (photos, noms, prix, retrait, total) et l'envoie au serveur :
-//  - API WhatsApp Business configurée : le serveur l'envoie aussitôt à la boutique (rien à faire pour le client) ;
-//  - sinon : le client l'envoie en un message (image + détail en légende) depuis son téléphone, ou par WhatsApp Web.
+// Confirmation après l'envoi de la commande : où en est l'envoi à la boutique + récapitulatif complet.
+//  - API WhatsApp active : la boutique a reçu le bon de commande automatiquement ;
+//  - sinon : WhatsApp a été ouvert dans la conversation de la boutique (bouton pour le rouvrir si besoin).
+// Après un rechargement, la commande et le message sont relus depuis le serveur ; le bon est (re)préparé s'il manque.
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { t } from '../texts';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CalendarClock, CheckCircle2, Download, MessageCircle, Receipt } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { ArrowLeft, CheckCircle2, ExternalLink, MessageCircle, Receipt } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatDateTime, formatPickup, formatPrice } from '../lib/format';
-import { renderOrderImage, takeBon } from '../lib/orderImage';
-import { canShareFile, shareOrderImage } from '../lib/share';
+import { formatDateTime } from '../lib/format';
+import { uploadBon, waKey } from '../lib/orderSend';
 import { useShop } from '../context/ShopContext';
-import ArticleImage from '../components/ui/ArticleImage';
+import OrderSummary from '../components/OrderSummary';
 import { StatusBadge } from '../components/ui/Badge';
-import Button, { LinkButton } from '../components/ui/Button';
+import { LinkButton } from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/ui/Skeleton';
 
@@ -29,57 +27,43 @@ function AnimatedCheck() {
   );
 }
 
-const waKey = (id) => `catalogue_wa_${id}`;
+const readStored = (id) => {
+  try {
+    return JSON.parse(sessionStorage.getItem(waKey(id))) || null;
+  } catch {
+    return null;
+  }
+};
+
+const DONE = ['sent', 'off', 'failed'];
 
 export default function OrderConfirmation() {
   const { id } = useParams();
-  const location = useLocation();
+  const { state } = useLocation();
   const { shop } = useShop();
-  const [order, setOrder] = useState(location.state?.order || null);
-  const [wa, setWa] = useState(() => {
-    if (location.state?.whatsappUrl !== undefined) return { whatsappUrl: location.state.whatsappUrl, whatsappMessage: location.state.whatsappMessage };
-    try {
-      return JSON.parse(sessionStorage.getItem(waKey(id))) || null;
-    } catch {
-      return null;
-    }
-  });
+  const [order, setOrder] = useState(state?.order || null);
+  const [wa, setWa] = useState(() => (state?.whatsappUrl !== undefined ? state : readStored(id)));
+  const [sendResult, setSendResult] = useState(state?.sendResult || null);
   const [failed, setFailed] = useState(false);
-  const [bon, setBon] = useState({ status: 'making' }); // making | ready | error ; file, url
-  const [sendStatus, setSendStatus] = useState(null); // 'sent' (API) | 'off' | 'failed'
-  const [sharing, setSharing] = useState(false);
-  const shared = location.state?.shared; // 'shared' : WhatsApp a été ouvert avec le message prêt dès le clic
-  const started = useRef(false);
+  const opened = !!state?.opened;
+  const retried = useRef(false);
 
-  // Après un rechargement de la page, on retrouve la commande et son message WhatsApp depuis le serveur
   useEffect(() => {
     if (!order) api.get(`/api/orders/${id}`).then(setOrder).catch(() => setFailed(true));
   }, [id, order]);
+  // État de l'envoi côté serveur (lien WhatsApp, bon déjà envoyé par l'API ?)
   useEffect(() => {
-    if (!wa) api.get(`/api/orders/${id}/whatsapp`).then(setWa).catch(() => setWa({ whatsappUrl: null }));
-  }, [id, wa]);
+    api.get(`/api/orders/${id}/whatsapp`)
+      .then((r) => setWa((w) => ({ ...(w || {}), ...r })))
+      .catch(() => setWa((w) => w || { whatsappUrl: null }));
+  }, [id]);
 
-  // Bon de commande en image : dessiné une fois, puis envoyé au serveur (qui le transmet à la boutique si l'API est active)
+  // Bon de commande pas encore enregistré (envoi trop lent, page rechargée) : on le termine ici
   useEffect(() => {
-    if (!order || started.current) return undefined;
-    started.current = true;
-    let url = null;
-    (async () => {
-      try {
-        const file = takeBon(order.id) || (await renderOrderImage(order, shop)); // déjà dessiné par le panier si possible
-        url = URL.createObjectURL(file);
-        setBon({ status: 'ready', file, url });
-        const form = new FormData();
-        form.append('image', file);
-        const r = await api.post(`/api/orders/${order.id}/image`, form);
-        setSendStatus(r.whatsapp);
-      } catch {
-        setBon((b) => (b.status === 'ready' ? b : { status: 'error' }));
-        setSendStatus('off');
-      }
-    })();
-    return () => url && URL.revokeObjectURL(url);
-  }, [order]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!order || retried.current || order.image || DONE.includes(sendResult)) return;
+    retried.current = true;
+    uploadBon(order, shop, 30000).then(setSendResult);
+  }, [order, sendResult, shop]);
 
   if (failed) {
     return (
@@ -93,40 +77,40 @@ export default function OrderConfirmation() {
   if (!order) return <div className="page confirm"><Skeleton h={300} r={26} /></div>;
 
   const whatsappUrl = wa?.whatsappUrl;
-  const sentByApi = sendStatus === 'sent' || wa?.whatsappSent;
-  const canShare = bon.status === 'ready' && canShareFile(bon.file);
+  const receiptUrl = wa?.receiptUrl;
+  const sentByApi = sendResult === 'sent' || !!wa?.whatsappSent;
+  const lines = order.items.map((it) => ({ key: it.id, name: it.article?.name, image: it.article?.image, quantity: it.quantity, unitPrice: it.unitPrice }));
 
-  // Un seul message WhatsApp : l'image du bon de commande avec tout le détail en légende
-  const sendWithPhotos = async () => {
-    setSharing(true);
-    const result = await shareOrderImage({ file: bon.file, text: wa?.whatsappMessage || '', title: t('confirm.shareTitle', { id: order.id }) });
-    setSharing(false);
-    if (result === 'unsupported') {
-      toast.error(t('confirm.shareUnsupported'));
-      if (whatsappUrl) window.open(whatsappUrl, '_blank', 'noopener');
-    }
-  };
+  let status = null;
+  if (sentByApi) status = { done: true, text: t('confirm.sentByApi') };
+  else if (wa && !whatsappUrl) status = { done: true, text: t('confirm.noWhatsapp') };
+  else if (whatsappUrl && opened) status = { done: true, text: t('confirm.opened') };
+  else if (whatsappUrl) status = { done: false, text: sendResult === 'failed' ? t('confirm.apiFailed') : t('confirm.lastStep') };
 
   return (
     <div className="page confirm">
       <motion.div className="card confirm-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <AnimatedCheck />
-        <motion.h1 className="confirm-title" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
+        <motion.h1 className="confirm-title" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
           {t('confirm.title')}
         </motion.h1>
-        <motion.p className="muted confirm-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95 }}>
-          {t('confirm.text')}
-        </motion.p>
-        <p className="chip" role="status" style={{ justifySelf: 'center' }}>⏳ {t('confirm.waiting')}</p>
+        <p className="muted confirm-text">{t('confirm.text')}</p>
 
-        {!sentByApi && shared === 'shared' && (
-          <p className="confirm-sent" role="status"><CheckCircle2 size={20} aria-hidden /> {t('confirm.sharedReady')}</p>
+        {status && (
+          <p className={`confirm-status ${status.done ? 'done' : 'todo'}`} role="status">
+            {status.done ? <CheckCircle2 size={20} aria-hidden /> : <MessageCircle size={20} aria-hidden />}
+            <span>{status.text}</span>
+          </p>
         )}
-        {sentByApi && (
-          <p className="confirm-sent" role="status"><CheckCircle2 size={20} aria-hidden /> {t('confirm.sentByApi')}</p>
+        {!sentByApi && whatsappUrl && (
+          <div className="confirm-actions">
+            <a className={`btn ${opened ? 'btn-ghost' : 'btn-whatsapp'} btn-lg`} href={whatsappUrl} target="_blank" rel="noreferrer">
+              <MessageCircle size={20} aria-hidden /> {opened ? t('confirm.reopenWhatsapp') : t('confirm.sendWhatsapp')}
+            </a>
+          </div>
         )}
 
-        <motion.div className="recap" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05 }}>
+        <div className="confirm-order">
           <div className="recap-head">
             <div>
               <strong>{t('orders.orderNumber', { id: order.id })}</strong>
@@ -134,49 +118,18 @@ export default function OrderConfirmation() {
             </div>
             <StatusBadge status={order.status} />
           </div>
-          {order.pickupAt && (
-            <p className="recap-pickup"><CalendarClock size={18} aria-hidden /> <span><strong>{t('cart.pickup')}</strong> {formatPickup(order.pickupAt)}</span></p>
-          )}
-          <ul className="recap-items">
-            {order.items.map((it) => (
-              <li key={it.id}>
-                <span className="recap-thumb"><ArticleImage src={it.article.image} alt="" /></span>
-                <span className="recap-name">{it.article?.name}<span className="muted small"> × {it.quantity}</span></span>
-                <span>{formatPrice(it.unitPrice * it.quantity)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="sum-row total"><span>{t('cart.total')}</span><strong>{formatPrice(order.total)}</strong></div>
-        </motion.div>
-
-        {bon.status === 'ready' && (
-          <figure className="bon-preview">
-            <img src={bon.url} alt={t('confirm.bonAlt', { id: order.id })} />
-            <figcaption className="muted small">{t('confirm.bonCaption')}</figcaption>
-          </figure>
-        )}
-        {bon.status === 'making' && <Skeleton h={120} r={16} />}
+          <OrderSummary user={order.user} shop={shop} pickupAt={order.pickupAt} lines={lines} total={order.total} note={order.note} />
+        </div>
 
         <div className="confirm-actions">
-          {!sentByApi && whatsappUrl && (canShare ? (
-            <Button variant="whatsapp" size="lg" icon={MessageCircle} loading={sharing} onClick={sendWithPhotos}>{shared === 'shared' ? t('confirm.sendAgain') : t('confirm.sendWhatsapp')}</Button>
-          ) : (
-            <a className="btn btn-whatsapp btn-lg" href={whatsappUrl} target="_blank" rel="noreferrer">
-              <MessageCircle size={20} aria-hidden /> {t('confirm.openWhatsapp')}
-            </a>
-          ))}
-          {!sentByApi && !canShare && bon.status === 'ready' && (
-            <a className="btn btn-ghost btn-lg" href={bon.url} download={bon.file.name}>
-              <Download size={20} aria-hidden /> {t('confirm.downloadBon')}
+          {receiptUrl && (
+            <a className="btn btn-ghost btn-lg" href={receiptUrl} target="_blank" rel="noreferrer">
+              <ExternalLink size={20} aria-hidden /> {t('confirm.seeBon')}
             </a>
           )}
-          <LinkButton to="/catalog" variant="primary" size="lg" icon={ArrowLeft}>{t('article.backToCatalog')}</LinkButton>
           <LinkButton to="/my-orders" variant="ghost" size="lg" icon={Receipt}>{t('nav.myOrders')}</LinkButton>
+          <LinkButton to="/catalog" variant="primary" size="lg" icon={ArrowLeft}>{t('article.backToCatalog')}</LinkButton>
         </div>
-        {!sentByApi && whatsappUrl && canShare && <p className="muted small">{t('confirm.shareHint')}</p>}
-        {!sentByApi && whatsappUrl && !canShare && <p className="muted small">{t('confirm.whatsappHint')}</p>}
-        {sendStatus === 'failed' && <p className="muted small">{t('confirm.apiFailed')}</p>}
-        {wa && !whatsappUrl && !sentByApi && <p className="muted small">{t('confirm.noWhatsapp')}</p>}
       </motion.div>
     </div>
   );

@@ -300,6 +300,34 @@ input.sr-only:focus-visible ~ .hint { color: var(--brand); }
 .color-field .error { color: var(--danger); font-weight: 500; }
 
 /* Bon de commande en image (envoyé sur WhatsApp) */
+/* Bon de commande (détail admin) */
 .bon-preview { margin: 0; width: 100%; display: grid; gap: 0.4rem; justify-items: center; }
 .bon-preview img { width: 100%; max-width: 360px; height: auto; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
-.confirm-sent { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--success-soft); color: var(--success); font-weight: 600; }
+
+/* Récapitulatif de commande (vérification avant envoi + confirmation) */
+.order-summary { display: grid; gap: 0.85rem; width: 100%; text-align: left; }
+.os-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+.os-block { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.85rem 1rem; display: grid; gap: 0.3rem; background: var(--surface); }
+.os-block h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.2rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.os-block p { margin: 0; overflow-wrap: anywhere; }
+.os-block p svg { vertical-align: -2px; }
+.os-items { list-style: none; margin: 0; padding: 0; display: grid; }
+.os-items li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--border); }
+.os-items li:first-child { padding-top: 0.2rem; }
+.os-name { display: grid; min-width: 0; }
+.os-name strong { overflow-wrap: anywhere; }
+.os-sub { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.os-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 0.6rem; font-weight: 600; }
+.os-total strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--brand); font-variant-numeric: tabular-nums; }
+.os-note p { white-space: pre-line; }
+.review-intro { margin: 0 0 0.85rem; }
+.review-how { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.25rem 0 0; padding: 0.75rem 0.9rem; border-radius: var(--radius); background: var(--success-soft); color: var(--text); }
+.review-how svg { flex: none; color: var(--success); margin-top: 2px; }
+.review-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.order-summary + .field, .modal .order-summary + .field { margin-top: 0.85rem; }
+.confirm-status { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0; padding: 0.8rem 1rem; border-radius: var(--radius); text-align: left; font-weight: 600; max-width: 52ch; }
+.confirm-status svg { flex: none; margin-top: 1px; }
+.confirm-status.done { background: var(--success-soft); color: var(--success); }
+.confirm-status.todo { background: var(--warn-soft); color: var(--text); }
+.confirm-order { width: 100%; display: grid; gap: 0.85rem; text-align: left; }
+.order-note { margin: 0.5rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--radius); background: var(--surface-2); white-space: pre-line; }

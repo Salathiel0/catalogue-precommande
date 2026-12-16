@@ -159,6 +159,7 @@ export default function Orders() {
               ))}
             </ul>
             <div className="sum-row total"><span>{t('cart.total')}</span><strong>{formatPrice(detail.total)}</strong></div>
+            {detail.note && <div className="os-block os-note"><h3>{t('summary.note')}</h3><p>{detail.note}</p></div>}
             {detail.image && (
               <figure className="bon-preview">
                 <a href={assetUrl(detail.image)} target="_blank" rel="noreferrer"><img src={assetUrl(detail.image)} alt={t('confirm.bonAlt', { id: detail.id })} loading="lazy" /></a>

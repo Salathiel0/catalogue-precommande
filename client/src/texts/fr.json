@@ -126,7 +126,7 @@
     "itemsCount_other": "{{count}} articles",
     "maxReached": "Stock maximum atteint",
     "maxStock": "Vous avez déjà pris tout le stock disponible.",
-    "note": "Paiement et retrait en boutique. Votre commande est envoyée à l’équipe sur WhatsApp pour confirmation.",
+    "note": "Paiement et retrait en boutique. Vous pourrez vérifier votre commande avant de l’envoyer à la boutique sur WhatsApp.",
     "openCart_one": "Mon panier, {{count}} article",
     "openCart_other": "Mon panier, {{count}} articles",
     "pickup": "Retrait",
@@ -239,22 +239,17 @@
     "noWhatsapp": "Le numéro WhatsApp de la boutique n’est pas encore renseigné : votre commande est bien enregistrée, l’équipe la verra dans son espace.",
     "notFoundText": "Nous n’avons pas retrouvé cette commande.",
     "notFoundTitle": "Commande introuvable",
-    "openWhatsapp": "Ouvrir WhatsApp",
-    "shareHint": "Le bouton vert ouvre WhatsApp avec votre commande prête à envoyer : le bon en image (photos, noms, prix, retrait, total) et le détail en texte. Choisissez la conversation de la boutique puis appuyez sur Envoyer.",
-    "shareTitle": "Commande n° {{id}}",
-    "shareUnsupported": "Votre appareil ne permet pas d’envoyer l’image ainsi : WhatsApp s’ouvre avec le texte de la commande et le lien du bon de commande.",
-    "text": "Vous pouvez venir la récupérer en boutique à l’heure choisie. L’équipe vous contactera sur WhatsApp pour la confirmer.",
+    "text": "Elle est enregistrée et réservée à votre nom. Venez la récupérer en boutique à l’heure choisie : l’équipe vous confirmera sur WhatsApp.",
     "title": "Votre commande a bien été envoyée !",
     "waiting": "En attente de confirmation par la boutique",
-    "whatsappHint": "WhatsApp ne s’est pas ouvert ? Utilisez le bouton vert : le message contient les articles, les prix, le retrait, le total et le lien du bon de commande en image. Vous pouvez aussi télécharger l’image et la joindre.",
-    "sentByApi": "Votre commande a été envoyée automatiquement à la boutique sur WhatsApp, avec les photos.",
-    "sendWhatsapp": "Envoyer sur WhatsApp",
-    "downloadBon": "Télécharger le bon de commande",
+    "sentByApi": "La boutique a reçu votre commande sur WhatsApp, avec le bon de commande et les photos. Rien d’autre à faire.",
+    "sendWhatsapp": "Envoyer ma commande sur WhatsApp",
     "bonAlt": "Bon de commande n° {{id}} : photos, prix, retrait et total",
-    "bonCaption": "Votre bon de commande : c’est cette image que reçoit la boutique.",
-    "apiFailed": "L’envoi automatique à la boutique n’a pas fonctionné : utilisez le bouton WhatsApp ci-dessus. Votre commande est bien enregistrée.",
-    "sharedReady": "WhatsApp s’est ouvert avec votre commande prête à envoyer (bon en image + détail). Si vous ne l’avez pas envoyée, utilisez le bouton vert.",
-    "sendAgain": "Ouvrir à nouveau dans WhatsApp"
+    "apiFailed": "L’envoi automatique n’a pas fonctionné. Envoyez votre commande avec le bouton ci-dessous : le message est déjà rédigé.",
+    "opened": "WhatsApp s’est ouvert dans la conversation de la boutique avec votre commande prête : appuyez sur Envoyer si ce n’est pas déjà fait.",
+    "lastStep": "Dernière étape : envoyez votre commande à la boutique sur WhatsApp. Le message est déjà rédigé, il suffit d’appuyer sur Envoyer.",
+    "reopenWhatsapp": "Rouvrir WhatsApp",
+    "seeBon": "Voir le bon de commande"
   },
   "dash": {
     "allAvailable": "Tous disponibles",
@@ -594,5 +589,25 @@
   "theme": {
     "toDark": "Passer au mode sombre",
     "toLight": "Passer au mode clair"
+  },
+  "summary": {
+    "client": "Client",
+    "pickup": "Retrait en boutique",
+    "items_one": "Article ({{count}})",
+    "items_other": "Articles ({{count}})",
+    "total": "Total à payer",
+    "payment": "Paiement en boutique au moment du retrait.",
+    "note": "Note pour la boutique"
+  },
+  "review": {
+    "title": "Vérifiez votre commande",
+    "intro": "Voici exactement ce que la boutique va recevoir. Vérifiez les informations avant d’envoyer.",
+    "noteLabel": "Note pour la boutique (facultatif)",
+    "notePlaceholder": "Ex. : taille, couleur, emballage cadeau, personne qui viendra récupérer…",
+    "noteHint": "{{count}} / 500 caractères",
+    "howWhatsapp": "Après confirmation, WhatsApp s’ouvre dans la conversation de la boutique avec votre commande déjà rédigée (client, retrait, articles, prix, total, note et bon de commande avec les photos). Il ne reste qu’à appuyer sur Envoyer.",
+    "howApi": "Après confirmation, votre commande (bon de commande avec les photos et tout le détail) est envoyée automatiquement à la boutique sur WhatsApp.",
+    "edit": "Modifier",
+    "confirm": "Confirmer et envoyer"
   }
 }

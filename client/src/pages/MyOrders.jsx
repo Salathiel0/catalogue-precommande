@@ -44,6 +44,7 @@ function OrderCard({ order, index, onCancel }) {
                 </li>
               ))}
             </ul>
+            {order.note && <p className="small order-note"><strong>{t('summary.note')} :</strong> {order.note}</p>}
             <div className="order-actions">
               {cancellable ? (
                 <Button variant="danger" size="sm" icon={Ban} onClick={() => onCancel(order)}>{t('orders.cancel')}</Button>

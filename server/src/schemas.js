@@ -101,6 +101,8 @@ const orderCreateSchema = z.object({
   // Retrait en boutique : obligatoire (la règle « futur / heures d'ouverture » est vérifiée dans le contrôleur)
   pickupDate: z.string({ error: 'pickup_required' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'pickup_required'),
   pickupTime: z.string({ error: 'pickup_required' }).regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'pickup_required'),
+  // Note facultative du client pour la boutique (vide = aucune)
+  note: z.string().trim().max(500, 'note_too_long').optional().transform((v) => v || null),
 });
 
 const orderStatusSchema = z.object({ status: z.enum(ORDER_STATUSES, { error: 'status_invalid' }) });

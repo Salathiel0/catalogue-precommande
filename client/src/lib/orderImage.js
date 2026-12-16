@@ -127,12 +127,15 @@ export async function renderOrderImage(order, shop) {
   const brand = /^#[0-9a-f]{6}$/i.test(shop?.primaryColor || '') ? shop.primaryColor : '#2b2f8f';
   const shown = order.items.slice(0, MAX_ROWS);
   const extra = order.items.length - shown.length;
-  const H = 190 + 170 + shown.length * ROW + (extra > 0 ? 70 : 0) + 215;
-
   const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  // Note du client (4 lignes au plus), mesurée avant de fixer la hauteur de l'image
+  ctx.font = font(500, 28);
+  const noteLines = order.note ? wrap(ctx, order.note.replace(/\s+/g, ' '), W - PAD * 2 - 40, 4) : [];
+  const noteH = noteLines.length ? 90 + noteLines.length * 38 : 0;
+  const H = 190 + 170 + shown.length * ROW + (extra > 0 ? 70 : 0) + 215 + noteH;
   canvas.width = W;
   canvas.height = H;
-  const ctx = canvas.getContext('2d');
   ctx.textBaseline = 'alphabetic';
 
   // Fond et en-tête
@@ -220,6 +223,19 @@ export async function renderOrderImage(order, shop) {
   ctx.fillStyle = '#565c7e';
   ctx.font = font(500, 24);
   ctx.fillText('Paiement et retrait en boutique', PAD, y + 172);
+
+  if (noteLines.length) {
+    const top = y + 215;
+    ctx.fillStyle = '#fff6e5';
+    roundRect(ctx, PAD, top, W - PAD * 2, noteH - 25, 18);
+    ctx.fill();
+    ctx.fillStyle = '#8a5a00';
+    ctx.font = font(700, 26);
+    ctx.fillText('NOTE DU CLIENT', PAD + 20, top + 44);
+    ctx.fillStyle = '#14173a';
+    ctx.font = font(500, 28);
+    noteLines.forEach((line, k) => ctx.fillText(line, PAD + 20, top + 88 + k * 38));
+  }
 
   const blob = await canvasToJpeg(canvas);
   return new File([blob], `commande-${order.id}.jpg`, { type: 'image/jpeg' });

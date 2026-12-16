@@ -75,17 +75,28 @@ Le site est écrit en **français** (`client/src/texts/fr.json`) et traduit à l
 
 Chaque compte (client ou admin) n'a qu'**une session active**. Se connecter sur un nouvel appareil **déconnecte l'appareil précédent** : il reçoit tout de suite le message « Votre compte vient d'être connecté sur un autre appareil » (grâce au flux temps réel), ou à sa prochaine action. Le bouton « Se déconnecter » ferme la session aussi côté serveur : le jeton ne peut plus servir, même copié. Changer de mot de passe ferme les sessions des autres appareils. Les onglets d'un même navigateur partagent la même session.
 
-## Message WhatsApp : le bon de commande en une image
+## Envoi de la commande à la boutique
 
-À chaque commande, le site dessine un **bon de commande en une seule image** : photo de chaque article, nom, quantité, prix, date et heure de retrait, total. Le message WhatsApp, c'est **cette image avec tout le détail en texte comme légende** : la boutique reçoit un seul message, sans photos envoyées à part.
+1. **Vérification** : dans le panier, « Envoyer ma commande » ouvre un récapitulatif. Il est présenté exactement comme la boutique le recevra : client, retrait (date, heure, lieu), articles avec photo, quantité, prix unitaire et sous-total, total à payer. Le client peut ajouter une **note pour la boutique** (500 caractères au plus : taille, emballage, personne qui viendra…), puis choisit « Modifier » ou « Confirmer et envoyer ».
+2. **Enregistrement** : la commande est enregistrée et le stock réservé. Le site dessine le **bon de commande en image** (photos, prix, retrait, total, note) et l'enregistre sur le serveur.
+3. **Envoi** :
+   - **API WhatsApp Business configurée** (recommandé) : le serveur envoie le bon **automatiquement** au WhatsApp de la boutique. Le client n'a rien à faire. Voir ci-dessous.
+   - **Sans API** : WhatsApp s'ouvre **directement dans la conversation de la boutique**, avec le message déjà rédigé. Le client n'a qu'à appuyer sur Envoyer.
 
-Il y a trois façons d'envoyer ce bon, et le site choisit tout seul :
+Le message est organisé en rubriques :
+- 🛍️ n° de commande et boutique ;
+- 👤 client (nom, WhatsApp, date de la commande) ;
+- 📅 retrait (date, heure, lieu) ;
+- 📦 articles (quantité × prix = sous-total) ;
+- 💰 total à payer et paiement ;
+- 📝 note du client ;
+- 🧾 lien du **bon de commande**.
 
-1. **API WhatsApp Business configurée** (recommandé) : le serveur envoie le bon **automatiquement** au WhatsApp de la boutique, sans aucune action du client. Voir ci-dessous.
-2. **Sans API, sur téléphone** : le client touche « Envoyer sur WhatsApp ». Le téléphone ouvre WhatsApp avec l'image et le texte, et le client choisit la conversation de la boutique.
-3. **Sans API, sur ordinateur** : WhatsApp Web s'ouvre avec le texte (un lien `wa.me` ne peut pas contenir d'image). Le lien du reçu, placé en premier, s'affiche avec l'aperçu du bon en image. Le client peut aussi télécharger l'image et la joindre.
+Ce lien s'affiche dans WhatsApp avec l'aperçu du bon en image. Il ouvre une page propre, avec les photos, que la boutique peut consulter ou imprimer.
 
-Le bon est aussi visible par l'admin, dans le détail de chaque commande.
+La page de confirmation indique où en est l'envoi. Elle permet de rouvrir WhatsApp et de voir le bon de commande.
+
+Le bon et la note sont aussi visibles par l'admin, dans le détail de chaque commande.
 
 ### Activer l'envoi automatique (API WhatsApp Business de Meta)
 
@@ -139,7 +150,7 @@ catalogue-precommande/
         ├── pages/       Landing, Login, Register, Catalog, ArticleDetail, Cart, OrderConfirmation,
         │                MyOrders, Profile, About, admin/*
         ├── components/  ui/ (boutons, champs, modales…), layout/, NotificationBell, LanguageSwitcher, MapView…
-        ├── lib/         api, format, errors, validators, pickup, share, colors, googleTranslate
+        ├── lib/         api, format, errors, validators, pickup, orderImage, orderSend, colors, googleTranslate
         └── styles/      base (jetons, mode sombre), components, pages, features (responsive)
 ```
 
@@ -147,7 +158,7 @@ catalogue-precommande/
 
 ## Nouveautés : connexion unique, son des notifications, bon de commande WhatsApp en image
 
-**Mise à jour d'une base existante** : arrêtez le site (`Ctrl + C`), puis `npm run setup` et `npm run dev`. Trois colonnes sont ajoutées (`User.sessionId`, `Order.image`, `Order.whatsappSentAt`), sans rien effacer. Chacun devra se reconnecter une fois.
+**Mise à jour d'une base existante** : arrêtez le site (`Ctrl + C`), puis `npm run setup` et `npm run dev`. Quatre colonnes sont ajoutées (`User.sessionId`, `Order.image`, `Order.whatsappSentAt`, `Order.note`), sans rien effacer. Chacun devra se reconnecter une fois.
 
 Corrections faites en même temps :
 - la déconnexion ferme aussi la session côté serveur ; sans réseau au démarrage, le site ne déconnecte plus l'utilisateur ;
