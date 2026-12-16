@@ -1,6 +1,6 @@
 // Notifications en temps réel (Server-Sent Events) avec rattrapage par interrogation toutes les 30 s.
 // Le flux SSE passe par fetch (et non EventSource) pour pouvoir envoyer le jeton dans l'en-tête Authorization.
-// Chaque nouvelle notification joue un carillon et une voix (« Vous avez une nouvelle notification »).
+// Chaque nouvelle notification joue un court son de notification.
 // Le flux transmet aussi l'ordre de déconnexion quand le compte se connecte sur un autre appareil.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BellRing } from 'lucide-react';
@@ -42,7 +42,7 @@ export function NotificationProvider({ children }) {
       // Notifications arrivées pendant une coupure du temps réel : alerte sonore aussi (pas au premier chargement)
       const fresh = r.items.filter((n) => !n.read && !seen.current.has(n.id));
       if (loadedOnce.current && fresh.length) {
-        playNotificationAlert(fresh[0].id, t('notif.voice'));
+        playNotificationAlert(fresh[0].id);
         setTick((x) => x + 1);
       }
       loadedOnce.current = true;
@@ -82,7 +82,7 @@ export function NotificationProvider({ children }) {
       setUnread((u) => u + 1);
       setTick((t) => t + 1);
       toast(notificationText(n), { icon: <BellRing size={18} aria-hidden />, duration: 5000 });
-      playNotificationAlert(n.id, t('notif.voice'));
+      playNotificationAlert(n.id);
     };
 
     async function connect() {

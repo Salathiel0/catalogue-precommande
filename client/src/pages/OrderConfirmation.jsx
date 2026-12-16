@@ -10,7 +10,7 @@ import { ArrowLeft, CalendarClock, CheckCircle2, Download, MessageCircle, Receip
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { formatDateTime, formatPickup, formatPrice } from '../lib/format';
-import { renderOrderImage } from '../lib/orderImage';
+import { renderOrderImage, takeBon } from '../lib/orderImage';
 import { canShareFile, shareOrderImage } from '../lib/share';
 import { useShop } from '../context/ShopContext';
 import ArticleImage from '../components/ui/ArticleImage';
@@ -48,6 +48,7 @@ export default function OrderConfirmation() {
   const [bon, setBon] = useState({ status: 'making' }); // making | ready | error ; file, url
   const [sendStatus, setSendStatus] = useState(null); // 'sent' (API) | 'off' | 'failed'
   const [sharing, setSharing] = useState(false);
+  const shared = location.state?.shared; // 'shared' : WhatsApp a été ouvert avec le message prêt dès le clic
   const started = useRef(false);
 
   // Après un rechargement de la page, on retrouve la commande et son message WhatsApp depuis le serveur
@@ -65,7 +66,7 @@ export default function OrderConfirmation() {
     let url = null;
     (async () => {
       try {
-        const file = await renderOrderImage(order, shop);
+        const file = takeBon(order.id) || (await renderOrderImage(order, shop)); // déjà dessiné par le panier si possible
         url = URL.createObjectURL(file);
         setBon({ status: 'ready', file, url });
         const form = new FormData();
@@ -118,6 +119,9 @@ export default function OrderConfirmation() {
         </motion.p>
         <p className="chip" role="status" style={{ justifySelf: 'center' }}>⏳ {t('confirm.waiting')}</p>
 
+        {!sentByApi && shared === 'shared' && (
+          <p className="confirm-sent" role="status"><CheckCircle2 size={20} aria-hidden /> {t('confirm.sharedReady')}</p>
+        )}
         {sentByApi && (
           <p className="confirm-sent" role="status"><CheckCircle2 size={20} aria-hidden /> {t('confirm.sentByApi')}</p>
         )}
@@ -155,7 +159,7 @@ export default function OrderConfirmation() {
 
         <div className="confirm-actions">
           {!sentByApi && whatsappUrl && (canShare ? (
-            <Button variant="whatsapp" size="lg" icon={MessageCircle} loading={sharing} onClick={sendWithPhotos}>{t('confirm.sendWhatsapp')}</Button>
+            <Button variant="whatsapp" size="lg" icon={MessageCircle} loading={sharing} onClick={sendWithPhotos}>{shared === 'shared' ? t('confirm.sendAgain') : t('confirm.sendWhatsapp')}</Button>
           ) : (
             <a className="btn btn-whatsapp btn-lg" href={whatsappUrl} target="_blank" rel="noreferrer">
               <MessageCircle size={20} aria-hidden /> {t('confirm.openWhatsapp')}

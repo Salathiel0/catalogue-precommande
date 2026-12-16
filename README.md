@@ -107,7 +107,7 @@ Si l'envoi automatique échoue (jeton expiré, fenêtre de 24 h dépassée…), 
 
 Technique retenue : **Server-Sent Events (SSE)**. Le serveur garde une connexion ouverte avec chaque navigateur connecté et pousse chaque notification instantanément. C'est plus simple et plus léger que les WebSockets (flux à sens unique, aucune dépendance, reconnexion automatique), et un rattrapage toutes les 30 secondes couvre les coupures. Les notifications sont enregistrées en base (table `Notification`) : elles ne se perdent pas si l'utilisateur est hors ligne.
 
-**Son et voix** : chaque nouvelle notification joue un carillon, puis une voix dit « Vous avez une nouvelle notification ». Un seul onglet sonne si plusieurs sont ouverts. Les navigateurs n'autorisent le son qu'après un premier clic ou une première touche sur la page : avant cela, la notification s'affiche sans son. L'icône de haut-parleur, dans le panneau des notifications, coupe ou rétablit le son.
+**Son** : chaque nouvelle notification joue un court son de notification. Un seul onglet sonne si plusieurs sont ouverts. Les navigateurs n'autorisent le son qu'après un premier clic ou une première touche sur la page : avant cela, la notification s'affiche sans son. L'icône de haut-parleur, dans le panneau des notifications, coupe ou rétablit le son.
 
 ## API
 

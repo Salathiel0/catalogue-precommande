@@ -1,5 +1,4 @@
-// Alerte sonore des nouvelles notifications : un carillon (généré, aucun fichier audio à télécharger)
-// puis une voix qui dit « Vous avez une nouvelle notification ».
+// Son des nouvelles notifications : un court carillon (généré, aucun fichier audio à télécharger).
 //
 // Les navigateurs n'autorisent le son qu'après une première action de l'utilisateur sur la page (clic, touche) :
 // le son est « déverrouillé » à ce moment-là. Avant, la notification reste visible, sans son.
@@ -52,18 +51,6 @@ function chime() {
   return true;
 }
 
-function speak(text) {
-  const synth = window.speechSynthesis;
-  if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'fr-FR';
-  const voice = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith('fr'));
-  if (voice) u.voice = voice;
-  u.rate = 1;
-  synth.cancel(); // pas d'empilement si plusieurs notifications arrivent d'un coup
-  synth.speak(u);
-}
-
 // Plusieurs onglets ouverts : un seul joue l'alerte pour une même notification
 function claim(id) {
   if (id === undefined || id === null) return true;
@@ -80,11 +67,10 @@ function claim(id) {
 
 let lastPlayed = 0;
 
-// Joue l'alerte (si le son n'est pas coupé). id : identifiant de la notification, évite le double son entre onglets.
-export function playNotificationAlert(id, text) {
+// Joue le son (s'il n'est pas coupé). id : identifiant de la notification, évite le double son entre onglets.
+export function playNotificationAlert(id) {
   if (!soundEnabled() || !claim(id)) return;
   if (Date.now() - lastPlayed < 1500) return; // une rafale de notifications = une seule alerte
   lastPlayed = Date.now();
   chime();
-  setTimeout(() => speak(text), 650);
 }

@@ -23,12 +23,12 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(soundEnabled);
 
-  // Son et voix des nouvelles notifications : activés par défaut, l'utilisateur peut les couper
+  // Son des nouvelles notifications : activé par défaut, l'utilisateur peut le couper
   const toggleSound = () => {
     const next = !sound;
     setSoundEnabled(next);
     setSound(next);
-    if (next) playNotificationAlert(null, t('notif.voiceOn')); // aperçu du son
+    if (next) playNotificationAlert(null); // aperçu du son
   };
   const ref = useRef(null);
   const panelId = useId();

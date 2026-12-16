@@ -240,7 +240,7 @@
     "notFoundText": "Nous n’avons pas retrouvé cette commande.",
     "notFoundTitle": "Commande introuvable",
     "openWhatsapp": "Ouvrir WhatsApp",
-    "shareHint": "« Envoyer sur WhatsApp » envoie un seul message à la boutique : le bon de commande en image (photos, noms, prix, retrait, total) avec le détail en texte. Choisissez ensuite la conversation de la boutique.",
+    "shareHint": "Le bouton vert ouvre WhatsApp avec votre commande prête à envoyer : le bon en image (photos, noms, prix, retrait, total) et le détail en texte. Choisissez la conversation de la boutique puis appuyez sur Envoyer.",
     "shareTitle": "Commande n° {{id}}",
     "shareUnsupported": "Votre appareil ne permet pas d’envoyer l’image ainsi : WhatsApp s’ouvre avec le texte de la commande et le lien du bon de commande.",
     "text": "Vous pouvez venir la récupérer en boutique à l’heure choisie. L’équipe vous contactera sur WhatsApp pour la confirmer.",
@@ -252,7 +252,9 @@
     "downloadBon": "Télécharger le bon de commande",
     "bonAlt": "Bon de commande n° {{id}} : photos, prix, retrait et total",
     "bonCaption": "Votre bon de commande : c’est cette image que reçoit la boutique.",
-    "apiFailed": "L’envoi automatique à la boutique n’a pas fonctionné : utilisez le bouton WhatsApp ci-dessus. Votre commande est bien enregistrée."
+    "apiFailed": "L’envoi automatique à la boutique n’a pas fonctionné : utilisez le bouton WhatsApp ci-dessus. Votre commande est bien enregistrée.",
+    "sharedReady": "WhatsApp s’est ouvert avec votre commande prête à envoyer (bon en image + détail). Si vous ne l’avez pas envoyée, utilisez le bouton vert.",
+    "sendAgain": "Ouvrir à nouveau dans WhatsApp"
   },
   "dash": {
     "allAvailable": "Tous disponibles",
@@ -455,8 +457,6 @@
     "openUnread_other": "Notifications, {{count}} non lues",
     "title": "Notifications",
     "unread": "Non lue",
-    "voice": "Vous avez une nouvelle notification",
-    "voiceOn": "Son des notifications activé",
     "soundOn": "Activer le son des notifications",
     "soundOff": "Couper le son des notifications"
   },

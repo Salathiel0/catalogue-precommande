@@ -16,8 +16,7 @@ const font = (weight, size) => `${weight} ${size}px ${FONT}`;
 // une photo qui ne charge pas ne doit jamais bloquer le bon de commande (elle est remplacée par un cadre gris).
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
 
-async function loadImage(path) {
-  if (!path) return null;
+async function fetchPhoto(path) {
   try {
     const res = await withTimeout(fetch(assetUrl(path)), 8000);
     if (!res.ok) return null;
@@ -25,7 +24,7 @@ async function loadImage(path) {
     if (typeof createImageBitmap === 'function') {
       try {
         const bmp = await withTimeout(createImageBitmap(blob), 8000);
-        return { img: bmp, width: bmp.width, height: bmp.height, release: () => bmp.close?.() };
+        return { img: bmp, width: bmp.width, height: bmp.height };
       } catch {
         /* format non pris en charge : on essaie avec <img> */
       }
@@ -37,11 +36,33 @@ async function loadImage(path) {
       img.onerror = reject;
       img.src = url;
     }), 8000);
-    return { img, width: img.naturalWidth, height: img.naturalHeight, release: () => URL.revokeObjectURL(url) };
+    return { img, width: img.naturalWidth, height: img.naturalHeight };
   } catch {
     return null;
   }
 }
+
+// Photos gardées en mémoire : le panier les prépare à l'avance (preloadOrderPhotos), le bon se dessine alors
+// en une fraction de seconde au moment du clic, et WhatsApp peut s'ouvrir aussitôt.
+const photoCache = new Map();
+function loadImage(path) {
+  if (!path) return Promise.resolve(null);
+  if (!photoCache.has(path)) {
+    const p = fetchPhoto(path);
+    photoCache.set(path, p);
+    p.then((photo) => !photo && photoCache.delete(path)); // échec : on réessaiera la prochaine fois
+  }
+  return photoCache.get(path);
+}
+
+export const preloadOrderPhotos = (paths) => paths.filter(Boolean).forEach((p) => loadImage(p));
+
+// Dernier bon dessiné (passé du panier à la page de confirmation, sans le redessiner)
+let lastBon = null;
+export const rememberBon = (orderId, file) => {
+  lastBon = { orderId: Number(orderId), file };
+};
+export const takeBon = (orderId) => (lastBon && lastBon.orderId === Number(orderId) ? lastBon.file : null);
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -176,7 +197,6 @@ export async function renderOrderImage(order, shop) {
     ctx.font = font(500, 28);
     ctx.fillText(`${it.quantity} × ${formatPrice(it.unitPrice)}`, tx, top + 78 + nameLines.length * 42 + 10);
   });
-  photos.forEach((p) => p?.release());
   y += shown.length * ROW;
 
   if (extra > 0) {

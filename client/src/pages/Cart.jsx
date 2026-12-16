@@ -12,7 +12,8 @@ import { api } from '../lib/api';
 import { codeText, errorText } from '../lib/errors';
 import { formatPickup, formatPrice } from '../lib/format';
 import { maxDateStr, slotIsPast, timeSlots, todayStr } from '../lib/pickup';
-import { deviceCanShareImages } from '../lib/share';
+import { deviceCanShareImages, shareOrderImage } from '../lib/share';
+import { preloadOrderPhotos, rememberBon, renderOrderImage } from '../lib/orderImage';
 import { useCart } from '../context/CartContext';
 import { useShop } from '../context/ShopContext';
 import AnimatedNumber from '../components/ui/AnimatedNumber';
@@ -58,6 +59,11 @@ export default function Cart() {
     }
   }, [sync]);
 
+  // Photos du bon de commande préparées à l'avance : au clic, WhatsApp s'ouvre sans attendre
+  useEffect(() => {
+    preloadOrderPhotos(items.map((i) => i.image));
+  }, [items]);
+
   useEffect(() => {
     if (syncedOnce.current) return;
     syncedOnce.current = true;
@@ -93,8 +99,12 @@ export default function Cart() {
     }
 
     setSending(true);
-    // Ordinateur sans API WhatsApp : fenêtre ouverte tout de suite (pendant le clic), sinon le navigateur bloque le popup
-    const openNow = !shop?.whatsappApi && !deviceCanShareImages();
+    // Sans API WhatsApp, le message est préparé dès le clic :
+    //  - téléphone : WhatsApp s'ouvre avec le bon en image + le détail en texte, prêt à envoyer ;
+    //  - ordinateur : WhatsApp Web s'ouvre avec le texte (fenêtre ouverte pendant le clic, sinon le navigateur la bloque).
+    // Avec l'API, rien à faire : la page de confirmation envoie le bon automatiquement à la boutique.
+    const shareMode = !shop?.whatsappApi && deviceCanShareImages();
+    const openNow = !shop?.whatsappApi && !shareMode;
     const waWindow = openNow ? window.open('about:blank', '_blank') : null;
     try {
       const { order, whatsappUrl, whatsappMessage } = await api.post('/api/orders', {
@@ -106,7 +116,17 @@ export default function Cart() {
       if (waWindow && whatsappUrl) waWindow.location.href = whatsappUrl;
       else waWindow?.close();
       clear();
-      navigate(`/order-confirmation/${order.id}`, { state: { order, whatsappUrl, whatsappMessage }, replace: true });
+      let shared = null;
+      if (shareMode && whatsappUrl) {
+        try {
+          const file = await renderOrderImage(order, shop);
+          rememberBon(order.id, file);
+          shared = await shareOrderImage({ file, text: whatsappMessage, title: t('confirm.shareTitle', { id: order.id }) });
+        } catch {
+          shared = 'unsupported'; // la page de confirmation propose alors le bouton WhatsApp
+        }
+      }
+      navigate(`/order-confirmation/${order.id}`, { state: { order, whatsappUrl, whatsappMessage, shared }, replace: true });
     } catch (err) {
       waWindow?.close();
       toast.error(errorText(err), { duration: 6000 });
