@@ -57,7 +57,9 @@ const create = asyncHandler(async (req, res) => {
   }
 
   // Tout ou rien : si un article manque de stock, rien n'est enregistré ni décrémenté
+  const emptied = []; // articles épuisés par cette commande (l'admin est prévenu)
   const order = await prisma.$transaction(async (tx) => {
+    emptied.length = 0;
     // Vérifié dans la transaction : deux commandes envoyées en même temps ne contournent pas la limite
     const pending = await tx.order.count({ where: { userId: req.user.id, status: 'EN_ATTENTE' } });
     if (pending >= MAX_PENDING_PER_CLIENT) throw new HttpError(429, 'too_many_pending', { max: MAX_PENDING_PER_CLIENT });
@@ -77,6 +79,7 @@ const create = asyncHandler(async (req, res) => {
         data: { stock: { decrement: quantity } },
       });
       if (count === 0) throw stockError({ ...article, stock: 0 });
+      if (article.stock === quantity) emptied.push(article.name);
 
       items.push({ articleId: article.id, quantity, unitPrice: article.price });
       total += article.price * quantity;
@@ -89,7 +92,8 @@ const create = asyncHandler(async (req, res) => {
   });
 
   // L'admin est prévenu tout de suite (cloche + temps réel)
-  await notifyAdmins('ORDER_CREATED', { orderId: order.id, clientName: clientLabel(order.user), total: order.total });
+  await notifyAdmins('ORDER_CREATED', { orderId: order.id, clientName: clientLabel(order.user), total: order.total, pickupAt: order.pickupAt });
+  if (emptied.length) await notifyAdmins('STOCK_OUT', { orderId: order.id, names: emptied });
 
   // Message WhatsApp (en français) : détail de chaque article, retrait, total, lien du reçu avec photos, attente de confirmation
   const message = buildOrderMessage(order, req.user, { baseUrl: baseUrlOf(req), shop });
@@ -255,7 +259,7 @@ const updateStatus = asyncHandler(async (req, res) => {
   });
 
   if (changed) {
-    await notifyUser(order.userId, status === 'ANNULEE' ? 'ORDER_CANCELLED_BY_ADMIN' : 'ORDER_STATUS_CHANGED', { orderId: order.id, status });
+    await notifyUser(order.userId, status === 'ANNULEE' ? 'ORDER_CANCELLED_BY_ADMIN' : 'ORDER_STATUS_CHANGED', { orderId: order.id, status, pickupAt: order.pickupAt });
   }
   res.json(order);
 });

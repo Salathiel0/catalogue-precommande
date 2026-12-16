@@ -81,6 +81,7 @@ const FR = {
   order_not_cancellable: 'Cette commande ne peut plus être annulée.',
   reactivate_no_stock: 'Stock insuffisant pour réactiver cette commande.',
   notification_not_found: 'Notification introuvable.',
+  push_invalid: 'Abonnement aux notifications invalide.',
   receipt_not_found: 'Reçu introuvable.',
   image_required: 'Image manquante.',
   note_too_long: 'La note est trop longue (500 caractères maximum).',

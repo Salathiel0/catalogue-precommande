@@ -125,7 +125,18 @@ const clientQuerySchema = z.object({
 });
 
 // ---------- Notifications ----------
-const notificationQuerySchema = z.object({ limit: z.coerce.number().int().min(1).max(100).default(30) });
+const notificationQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  before: z.coerce.number().int().positive().optional(),
+  unread: z.enum(['true', 'false']).optional().transform((v) => v === 'true'),
+});
+// Abonnement d'un appareil aux notifications système (format standard du navigateur)
+const pushEndpoint = z.string().trim().url().max(1000).refine((u) => u.startsWith('https://'), 'push_invalid');
+const pushSubscribeSchema = z.object({
+  endpoint: pushEndpoint,
+  keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(4).max(100) }),
+});
+const pushUnsubscribeSchema = z.object({ endpoint: pushEndpoint });
 
 // ---------- Boutique ----------
 // Couleur au format #rrggbb, ou vide pour revenir aux couleurs d'origine
@@ -199,6 +210,8 @@ module.exports = {
   orderQuerySchema,
   clientQuerySchema,
   notificationQuerySchema,
+  pushSubscribeSchema,
+  pushUnsubscribeSchema,
   shopInfoSchema,
   idParamSchema,
 };

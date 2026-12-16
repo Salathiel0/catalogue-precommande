@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../../texts';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronsLeft, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Menu, Package, Store, Tags, Users, X } from 'lucide-react';
+import { Bell, ChevronsLeft, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Menu, Package, Store, Tags, Users, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +22,7 @@ const NAV = [
   { to: '/admin/categories', label: 'nav.categories', icon: Tags },
   { to: '/admin/orders', label: 'nav.orders', icon: ClipboardList, badge: true },
   { to: '/admin/clients', label: 'nav.clients', icon: Users },
+  { to: '/admin/notifications', label: 'nav.notifications', icon: Bell },
   { to: '/admin/shop', label: 'nav.shop', icon: Store },
 ];
 

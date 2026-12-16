@@ -1,5 +1,6 @@
 // Historique des commandes du client : statut en direct, date de retrait, annulation (« en attente » ou « confirmée » seulement)
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { t } from '../texts';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ban, CalendarClock, ChevronDown, RefreshCw } from 'lucide-react';
@@ -15,13 +16,21 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/ui/Skeleton';
 
-function OrderCard({ order, index, onCancel }) {
-  const [open, setOpen] = useState(false);
+function OrderCard({ order, index, onCancel, focused }) {
+  const [open, setOpen] = useState(focused);
+  const ref = useRef(null);
+  // Ouverte depuis une notification : la commande est dépliée, mise en évidence et affichée à l'écran
+  useEffect(() => {
+    if (!focused) return;
+    setOpen(true);
+    const timer = setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+    return () => clearTimeout(timer);
+  }, [focused]);
   const units = order.items.reduce((s, i) => s + i.quantity, 0);
   const cancellable = CLIENT_CANCELLABLE.includes(order.status);
 
   return (
-    <motion.li className="card order-card" layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.05, layout: { duration: 0.25 } }}>
+    <motion.li ref={ref} className={`card order-card${focused ? ' is-focused' : ''}`} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.05, layout: { duration: 0.25 } }}>
       <button className="order-head" onClick={() => setOpen((o) => !o)} aria-expanded={open} type="button">
         <div className="order-meta">
           <strong>{t('orders.orderNumber', { id: order.id })}</strong>
@@ -61,6 +70,8 @@ function OrderCard({ order, index, onCancel }) {
 
 export default function MyOrders() {
   const { tick } = useNotifications();
+  const [params] = useSearchParams();
+  const focusId = Number(params.get('order')) || null;
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState('loading');
   const [toCancel, setToCancel] = useState(null);
@@ -122,7 +133,7 @@ export default function MyOrders() {
       )}
       {status === 'ready' && orders.length > 0 && (
         <ul className="order-list">
-          {orders.map((o, i) => <OrderCard key={o.id} order={o} index={i} onCancel={setToCancel} />)}
+          {orders.map((o, i) => <OrderCard key={o.id} order={o} index={i} onCancel={setToCancel} focused={o.id === focusId} />)}
         </ul>
       )}
 

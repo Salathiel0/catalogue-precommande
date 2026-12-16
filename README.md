@@ -116,9 +116,36 @@ Si l'envoi automatique échoue (jeton expiré, fenêtre de 24 h dépassée…), 
 
 ## Notifications
 
-Technique retenue : **Server-Sent Events (SSE)**. Le serveur garde une connexion ouverte avec chaque navigateur connecté et pousse chaque notification instantanément. C'est plus simple et plus léger que les WebSockets (flux à sens unique, aucune dépendance, reconnexion automatique), et un rattrapage toutes les 30 secondes couvre les coupures. Les notifications sont enregistrées en base (table `Notification`) : elles ne se perdent pas si l'utilisateur est hors ligne.
+Chaque notification a un **titre**, un **détail** (client, montant, date de retrait…) et un **lien** : la toucher ouvre directement la commande concernée.
 
-**Son** : chaque nouvelle notification joue un court son de notification. Un seul onglet sonne si plusieurs sont ouverts. Les navigateurs n'autorisent le son qu'après un premier clic ou une première touche sur la page : avant cela, la notification s'affiche sans son. L'icône de haut-parleur, dans le panneau des notifications, coupe ou rétablit le son.
+| Événement | Qui est prévenu |
+|---|---|
+| Nouvelle commande (client, total, retrait) | admin |
+| Commande annulée par le client | admin |
+| Article épuisé après une commande | admin |
+| Nouveau client inscrit | admin |
+| Commande confirmée, prête, récupérée, remise en attente | client |
+| Commande annulée par la boutique | client |
+| **Rappel de retrait**, environ 2 h avant l'heure choisie (commande confirmée ou prête) | client |
+
+**Où elles arrivent** :
+- **Site ouvert** : temps réel (Server-Sent Events, rattrapage toutes les 30 s). Le site affiche un bandeau avec un bouton « Voir », joue un court son et met la pastille de la cloche à jour. Le nombre de non lues apparaît dans le titre de l'onglet, par exemple « (3) Ma boutique ».
+- **Site fermé** : **notifications système** (Web Push), comme une application, sur le téléphone ou l'ordinateur. Chacun les active une fois par appareil, avec le bouton « Activer » dans la cloche ou sur la page Notifications. Elles marchent sur :
+  - Android (Chrome, Edge, Firefox, Samsung) ;
+  - ordinateur (Chrome, Edge, Firefox, Safari) ;
+  - iPhone et iPad avec iOS 16.4 ou plus récent, une fois le site **ajouté à l'écran d'accueil** (Safari › Partager › « Sur l'écran d'accueil »).
+- Elles fonctionnent en `localhost` et en **https** (Render est en https), mais pas en http sur une autre adresse.
+
+**Page Notifications** (`/notifications`, et `/admin/notifications` dans le menu admin) :
+- réglages de l'appareil (activer, tester, désactiver) et du son ;
+- filtres Toutes et Non lues ;
+- regroupement par jour ;
+- chargement des plus anciennes ;
+- marquer lu, supprimer, supprimer les lues.
+
+**Sécurité** : les notifications système sont chiffrées de bout en bout. Elles suivent la règle « une session par compte » : un appareil déconnecté, ou remplacé par une connexion ailleurs, ne reçoit plus rien. Les clés (VAPID) sont créées automatiquement et gardées en base. Pour qu'elles ne changent jamais, même avec une base neuve, copiez-les dans `server/.env` (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) : `npx web-push generate-vapid-keys` en crée une paire. Si les clés changent quand même, les appareils se réabonnent tout seuls à la connexion suivante.
+
+**Son** : un seul onglet sonne si plusieurs sont ouverts. Les navigateurs n'autorisent le son qu'après un premier clic sur la page.
 
 ## API
 

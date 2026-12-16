@@ -39,6 +39,7 @@ model User {
   createdAt     DateTime       @default(now())
   orders        Order[]
   notifications Notification[]
+  pushSubscriptions PushSubscription[]
 }
 
 model Category {
@@ -76,6 +77,7 @@ model Order {
   note      String? // note du client pour la boutique (taille, couleur, précision…)
   image     String? // bon de commande en image (photos, noms, prix, retrait, total), envoyé sur WhatsApp
   whatsappSentAt DateTime? // envoi automatique à la boutique par l'API WhatsApp Business (une seule fois)
+  reminderSentAt DateTime? // rappel de retrait envoyé au client (une seule fois)
   createdAt DateTime    @default(now())
   items     OrderItem[]
 
@@ -102,7 +104,7 @@ model Notification {
   id        Int      @id @default(autoincrement())
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String // ORDER_CREATED, ORDER_CANCELLED_BY_CLIENT, ORDER_STATUS_CHANGED, ORDER_CANCELLED_BY_ADMIN
+  type      String // ORDER_CREATED, ORDER_CANCELLED_BY_CLIENT, ORDER_STATUS_CHANGED, ORDER_CANCELLED_BY_ADMIN, ORDER_PICKUP_REMINDER, STOCK_OUT, CLIENT_REGISTERED
   message   String // texte en français (repli) ; l'interface reconstruit le texte à partir de `type` et `data`
   data      String   @default("{}") // JSON : numéro de commande, statut, nom du client…
   read      Boolean  @default(false)
@@ -110,6 +112,28 @@ model Notification {
 
   @@index([userId, read])
   @@index([userId, createdAt])
+}
+
+// Appareil abonné aux notifications système (téléphone, ordinateur), même site fermé.
+// Rattaché à la session : quand le compte se connecte ailleurs, l'ancien appareil ne reçoit plus rien.
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Réglages techniques générés automatiquement (ex. clés des notifications)
+model AppSetting {
+  key   String @id
+  value String
 }
 
 // Une seule ligne (id = 1) : les infos de « Ma boutique »

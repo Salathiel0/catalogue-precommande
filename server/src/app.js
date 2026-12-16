@@ -48,7 +48,14 @@ app.get('/api/r/:token', require('./controllers/receipt.controller').show);
 // Toute adresse hors /api et /uploads renvoie index.html (le routage est fait par React Router).
 const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(path.join(clientDist, 'index.html'))) {
-  app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+  app.use(
+    express.static(clientDist, {
+      index: false,
+      maxAge: '1h',
+      // Service worker des notifications : toujours relu, pour que les mises à jour arrivent tout de suite
+      setHeaders: (res, file) => file.endsWith('sw.js') && res.setHeader('Cache-Control', 'no-cache'),
+    })
+  );
   app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
 

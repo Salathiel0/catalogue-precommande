@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const app = require('./app');
 const config = require('./config');
 const prisma = require('./prisma');
+const { startReminders } = require('./utils/reminders');
 
 // Comptes dont le mot de passe est public (écrits dans le code et la documentation)
 const KNOWN_ACCOUNTS = [
@@ -35,6 +36,7 @@ checkKnownPasswords()
     server = app.listen(config.port, () => {
       console.log(`✅ API démarrée sur http://localhost:${config.port}`);
     });
+    startReminders(); // rappels de retrait envoyés aux clients
   })
   .catch(async (err) => {
     console.error(`❌ Démarrage refusé : ${err.message}`);

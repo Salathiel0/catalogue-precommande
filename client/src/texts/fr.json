@@ -364,7 +364,8 @@
     "validation": "Données invalides.",
     "whatsapp_invalid": "Numéro WhatsApp invalide (8 à 15 chiffres, avec l’indicatif).",
     "session_replaced": "Votre compte vient d’être connecté sur un autre appareil : vous avez été déconnecté ici.",
-    "image_required": "Image manquante."
+    "image_required": "Image manquante.",
+    "push_invalid": "Abonnement aux notifications invalide."
   },
   "landing": {
     "address": "Adresse",
@@ -434,17 +435,14 @@
     "ordersShort": "Commandes",
     "sections": "Sections",
     "shop": "Ma boutique",
-    "viewSite": "Voir le site"
+    "viewSite": "Voir le site",
+    "notifications": "Notifications"
   },
   "notFound": {
     "text": "Cette page n’existe pas ou a été déplacée.",
     "title": "Page introuvable"
   },
   "notif": {
-    "ORDER_CANCELLED_BY_ADMIN": "Votre commande n° {{id}} a été annulée par la boutique.",
-    "ORDER_CANCELLED_BY_CLIENT": "{{name}} a annulé la commande n° {{id}}.",
-    "ORDER_CREATED": "Nouvelle commande n° {{id}} de {{name}}.",
-    "ORDER_STATUS_CHANGED": "Votre commande n° {{id}} est maintenant : {{status}}.",
     "empty": "Aucune notification pour le moment.",
     "markAll": "Tout marquer comme lu",
     "open": "Notifications",
@@ -453,7 +451,27 @@
     "title": "Notifications",
     "unread": "Non lue",
     "soundOn": "Activer le son des notifications",
-    "soundOff": "Couper le son des notifications"
+    "soundOff": "Couper le son des notifications",
+    "emptyUnread": "Vous avez tout lu.",
+    "emptyText": "Vous serez prévenu ici à chaque nouveauté sur vos commandes.",
+    "tabAll": "Toutes",
+    "tabUnread": "Non lues",
+    "seeAll": "Voir toutes les notifications",
+    "settings": "Réglages des notifications",
+    "markRead": "Marquer comme lue",
+    "remove": "Supprimer",
+    "view": "Voir",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "unreadCount_one": "{{count}} notification non lue",
+    "unreadCount_other": "{{count}} notifications non lues",
+    "allRead": "Vous êtes à jour.",
+    "clearRead": "Supprimer les lues",
+    "cleared_one": "{{count}} notification supprimée",
+    "cleared_other": "{{count}} notifications supprimées",
+    "loadMore": "Afficher les plus anciennes",
+    "soundTitle": "Son des notifications",
+    "soundText": "Un court carillon quand une notification arrive, site ouvert."
   },
   "ord": {
     "allStatuses": "Tous les statuts",
@@ -609,5 +627,27 @@
     "howApi": "Après confirmation, votre commande (bon de commande avec les photos et tout le détail) est envoyée automatiquement à la boutique sur WhatsApp.",
     "edit": "Modifier",
     "confirm": "Confirmer et envoyer"
+  },
+  "push": {
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "test": "Tester",
+    "enabled": "Notifications activées sur cet appareil.",
+    "testSent": "Notification de test envoyée.",
+    "failed": "L’opération n’a pas abouti. Vérifiez votre connexion puis réessayez.",
+    "bannerText": "Recevez vos notifications sur cet appareil, même site fermé.",
+    "iosInstallShort": "Sur iPhone : ajoutez le site à l’écran d’accueil pour recevoir les notifications.",
+    "onTitle": "Notifications activées sur cet appareil",
+    "onText": "Vous êtes prévenu sur cet appareil comme pour une application, même quand le site est fermé.",
+    "offTitle": "Notifications sur cet appareil",
+    "offText": "Activez-les pour être prévenu tout de suite, même quand le site est fermé.",
+    "deniedTitle": "Notifications bloquées",
+    "deniedText": "Elles ont été refusées pour ce site. Cliquez sur le cadenas à gauche de l’adresse, autorisez les notifications puis rechargez la page.",
+    "deniedIos": "Elles ont été refusées. Ouvrez Réglages › Notifications, choisissez ce site et autorisez les notifications.",
+    "deniedToast": "Notifications refusées. Vous pouvez les autoriser dans les réglages du navigateur.",
+    "iosTitle": "iPhone / iPad : une étape de plus",
+    "iosText": "Dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Ouvrez le site depuis cette icône, puis activez les notifications ici.",
+    "unsupportedTitle": "Notifications système indisponibles",
+    "unsupportedText": "Ce navigateur ne les permet pas (ou le site n’est pas en https). Vous les recevez quand même ici, site ouvert."
   }
 }

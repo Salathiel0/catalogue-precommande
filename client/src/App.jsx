@@ -15,6 +15,7 @@ import Cart from './pages/Cart';
 import OrderConfirmation from './pages/OrderConfirmation';
 import MyOrders from './pages/MyOrders';
 import Profile from './pages/Profile';
+import Notifications from './pages/Notifications';
 import NotFound from './pages/NotFound';
 // L'espace admin (et les graphiques) n'est téléchargé que par l'administrateur : les clients sur mobile restent légers
 const AdminLayout = lazy(() => import('./components/layout/AdminLayout'));
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/order-confirmation/:id" element={<OrderConfirmation />} />
             <Route path="/my-orders" element={<MyOrders />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
         </Route>
 
@@ -69,6 +71,7 @@ export default function App() {
             <Route path="orders" element={<Orders />} />
             <Route path="clients" element={<Clients />} />
             <Route path="shop" element={<Shop />} />
+            <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>
 

@@ -1,27 +1,25 @@
-// Cloche de notifications : pastille de non lues, panneau déroulant, marquage lu / tout lu
+// Cloche de notifications : pastille de non lues, panneau (Toutes / Non lues), ouverture de la page concernée,
+// marquer lu, supprimer, son, activation des notifications sur l'appareil, lien vers toutes les notifications.
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { t } from '../texts';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ban, Bell, BellOff, CheckCheck, PackagePlus, RefreshCw, Undo2, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BellOff, CheckCheck, Settings2, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { notificationText, useNotifications } from '../context/NotificationContext';
-import { timeAgo } from '../lib/format';
+import { useNotifications } from '../context/NotificationContext';
 import { playNotificationAlert, setSoundEnabled, soundEnabled } from '../lib/notifySound';
-
-const ICONS = {
-  ORDER_CREATED: [PackagePlus, 'info'],
-  ORDER_CANCELLED_BY_CLIENT: [Undo2, 'warn'],
-  ORDER_STATUS_CHANGED: [RefreshCw, 'success'],
-  ORDER_CANCELLED_BY_ADMIN: [Ban, 'danger'],
-};
+import NotificationItem from './notifications/NotificationItem';
+import PushSettings from './notifications/PushSettings';
 
 export default function NotificationBell() {
   const { user } = useAuth();
-  const { items, unread, markRead, markAllRead } = useNotifications();
-  const navigate = useNavigate();
+  const { items, unread, markRead, markAllRead, remove, openNotification } = useNotifications();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState('all');
   const [sound, setSound] = useState(soundEnabled);
+  const ref = useRef(null);
+  const panelId = useId();
+  const allPage = user?.role === 'ADMIN' ? '/admin/notifications' : '/notifications';
 
   // Son des nouvelles notifications : activé par défaut, l'utilisateur peut le couper
   const toggleSound = () => {
@@ -30,8 +28,6 @@ export default function NotificationBell() {
     setSound(next);
     if (next) playNotificationAlert(null); // aperçu du son
   };
-  const ref = useRef(null);
-  const panelId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -44,23 +40,23 @@ export default function NotificationBell() {
     };
   }, [open]);
 
-  const openNotification = (n) => {
-    if (!n.read) markRead(n.id);
+  const shown = tab === 'unread' ? items.filter((n) => !n.read) : items;
+  const onOpen = (n) => {
     setOpen(false);
-    navigate(user?.role === 'ADMIN' ? '/admin/orders' : '/my-orders');
+    openNotification(n);
   };
 
   return (
     <div className="bell" ref={ref}>
       <button type="button" className="btn btn-ghost btn-icon bell-btn" onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId}
         aria-label={unread > 0 ? t('notif.openUnread', { count: unread }) : t('notif.open')}>
-        <Bell size={20} aria-hidden />
+        <motion.span key={unread} style={{ display: 'grid' }} animate={unread > 0 ? { rotate: [0, -14, 12, -8, 5, 0] } : {}} transition={{ duration: 0.6 }}>
+          <Bell size={20} aria-hidden />
+        </motion.span>
         <AnimatePresence>
           {unread > 0 && (
             <motion.span key="b" className="cart-badge" initial={{ scale: 0.4 }} animate={{ scale: 1 }} exit={{ scale: 0, transition: { duration: 0.15 } }} transition={{ type: 'spring', stiffness: 500, damping: 16 }}>
-              <motion.span key={unread} style={{ display: 'block' }} initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}>
-                {unread > 99 ? '99+' : unread}
-              </motion.span>
+              {unread > 99 ? '99+' : unread}
             </motion.span>
           )}
         </AnimatePresence>
@@ -70,36 +66,39 @@ export default function NotificationBell() {
         {open && (
           <motion.div id={panelId} role="dialog" aria-label={t('notif.title')} className="bell-panel card" initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }} transition={{ duration: 0.16 }}>
             <div className="bell-head">
-              <h2>{t('notif.title')}</h2>
+              <h2>{t('notif.title')}{unread > 0 && <span className="bell-count">{unread}</span>}</h2>
               <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={toggleSound} aria-pressed={sound}
                 aria-label={sound ? t('notif.soundOff') : t('notif.soundOn')} title={sound ? t('notif.soundOff') : t('notif.soundOn')}>
                 {sound ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={markAllRead} disabled={unread === 0}>
-                <CheckCheck size={16} aria-hidden /> {t('notif.markAll')}
+              <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={markAllRead} disabled={unread === 0} aria-label={t('notif.markAll')} title={t('notif.markAll')}>
+                <CheckCheck size={17} aria-hidden />
+              </button>
+              <Link to={allPage} className="btn btn-ghost btn-icon btn-sm" onClick={() => setOpen(false)} aria-label={t('notif.settings')} title={t('notif.settings')}>
+                <Settings2 size={17} aria-hidden />
+              </Link>
+            </div>
+
+            <div className="notif-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>{t('notif.tabAll')}</button>
+              <button type="button" role="tab" aria-selected={tab === 'unread'} className={tab === 'unread' ? 'active' : ''} onClick={() => setTab('unread')}>
+                {t('notif.tabUnread')}{unread > 0 && ` (${unread})`}
               </button>
             </div>
-            {items.length === 0 ? (
-              <div className="bell-empty"><BellOff size={28} aria-hidden /><p>{t('notif.empty')}</p></div>
+
+            <PushSettings compact />
+
+            {shown.length === 0 ? (
+              <div className="bell-empty"><BellOff size={28} aria-hidden /><p>{tab === 'unread' ? t('notif.emptyUnread') : t('notif.empty')}</p></div>
             ) : (
               <ul className="bell-list">
-                {items.map((n) => {
-                  const [Icon, tone] = ICONS[n.type] || [Bell, 'neutral'];
-                  return (
-                    <li key={n.id}>
-                      <button type="button" className={`bell-item ${n.read ? '' : 'unread'}`} onClick={() => openNotification(n)}>
-                        <span className={`bell-icon tone-${tone}`}><Icon size={18} aria-hidden /></span>
-                        <span className="bell-text">
-                          <span>{notificationText(n)}</span>
-                          <small className="muted">{timeAgo(n.createdAt)}</small>
-                        </span>
-                        {!n.read && <span className="bell-dot" aria-label={t('notif.unread')} />}
-                      </button>
-                    </li>
-                  );
-                })}
+                {shown.map((n) => (
+                  <li key={n.id}><NotificationItem n={n} compact onOpen={onOpen} onRead={markRead} onRemove={remove} /></li>
+                ))}
               </ul>
             )}
+
+            <Link to={allPage} className="bell-foot" onClick={() => setOpen(false)}>{t('notif.seeAll')}</Link>
           </motion.div>
         )}
       </AnimatePresence>

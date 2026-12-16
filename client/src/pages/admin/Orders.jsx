@@ -1,7 +1,7 @@
 // Gestion des commandes : filtres, date de retrait, changement de statut, détail en modale, contact WhatsApp.
 // Sur mobile, le tableau devient une pile de cartes.
 import { useCallback, useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { t } from '../../texts';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, Eye, MessageCircle, Search } from 'lucide-react';
@@ -31,6 +31,18 @@ export default function Orders() {
   const client = useDebounce(filters.client);
   const [updatingId, setUpdatingId] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [params, setParams] = useSearchParams();
+
+  // Ouverte depuis une notification (?order=15) : le détail de la commande s'affiche directement
+  useEffect(() => {
+    const id = Number(params.get('order'));
+    if (!id) return;
+    api.get(`/api/orders/${id}`).then(setDetail).catch(() => toast.error(t('errors.order_not_found')));
+    setParams((p) => {
+      p.delete('order');
+      return p;
+    }, { replace: true });
+  }, [params, setParams]);
 
   const load = useCallback(async () => {
     try {
